@@ -1,0 +1,21 @@
+name = "ksformal"
+version = "0.1.0"
+defaultTargets = ["KSFormal"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "0df444a360eaa60ab8c11dca51a86af692955474"
+
+[[lean_lib]]
+name = "KSFormal"
+roots = ["KSFormal", "Endpoint", "StarPaths", "Blocks", "MarkedBranches", "DeletionLinks", "PortGeometry", "PrefixMass", "Propagation", "Roles", "Layouts", "Scalar", "ZeroPacking", "CommonGate", "HeavyRanks", "Absorption", "LayoutCoverage", "Rectangle", "MarkedRegression", "FactorMap", "FactorCover", "ZeroCore", "GraphRank", "ResidualBridge", "Grades", "Crossings",
+         "GradeProduct", "GradeCounts", "Escape", "BinAdmission", "Admission", "AbsorbedMass", "WeightAdmission", "AnchorAdmission", "GraphWords", "ProperCuts", "TraceAdmission", "Coverage", "Simplicial",
+"LayoutTerms", "LayoutLabels", "LayoutMass", "LayoutRows", "LayoutVerdict", "LayoutDescent", "LayoutStep", "LayoutExtremal", "LayoutExclusion", "OrdinaryCoverage", "OrdinarySplit", "LayoutMarginal", "OrdinaryMinimal", "OrdinaryPositive", "OrdinaryInterval", "StarInterval",
+"MarkedLayoutStep", "MarkedMinimal", "MarkedPrefixCases", "MarkedVerdicts", "PhysicalReduction",
+"MarkedUnary", "MarkedOwnership", "MarkedClass", "MarkedCoverage", "MarkedPositive", "MarkedInterval", "PhysicalCrossingBounds",
+         "PhysicalBypass", "PhysicalObstruction", "PhysicalThree", "NormalizedPorts", "NormalizedChain",
+         "NormalizedPieceGraph", "NormalizedGraph", "NormalizedGeometry", "NormalizedRoles", "MarkedEndpoint", "PhysicalSix", "PhysicalLayers",
+         "PhysicalSurplus", "PhysicalMinimal", "PhysicalFive", "NormalizedSelection", "NormalizedFamilies", "NormalizedMass",
+         "NormalizedEndpoint", "PhysicalTopSplit", "PhysicalFour", "PhysicalPieces", "PhysicalPeeling", "PhysicalAttach", "PhysicalFrontier",
+         "PhysicalProtect", "PhysicalRepairs", "PhysicalRight", "PhysicalRightShape", "PhysicalRightPrefix", "PhysicalInlet", "PhysicalIngress", "PhysicalRightGates", "PhysicalFiveSealed", "PhysicalHoleProfile", "PhysicalSealedAccess", "PhysicalRightReturn", "PhysicalRightSplice", "PhysicalRightAdjacent", "PhysicalRightExceptions", "PhysicalPorts", "PhysicalRightRoute", "PhysicalJoin", "PhysicalSealedRight", "PhysicalRightAbsorb", "PhysicalRightBlock", "KnuthStolarsky", "PhysicalOptimum"]

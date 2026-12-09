@@ -1,0 +1,34 @@
+name: Check the Lean proof
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    env:
+      MATHLIB_NO_CACHE_ON_UPDATE: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: 'false'
+          build: 'false'
+          use-mathlib-cache: 'false'
+          use-github-cache: 'false'
+      - name: Fetch the Mathlib imports used in the proof
+        shell: bash
+        run: |
+          mapfile -t imports < <(awk '$1 == "import" && $2 ~ /^Mathlib[.]/ {print $2}' *.lean | sort -u)
+          lake exe cache get "${imports[@]}"
+      - name: Build the proof
+        run: lake build
+      - name: Check the axioms of the final theorems
+        shell: bash
+        run: |
+          lake env lean Audit.lean | tee "$RUNNER_TEMP/ks-axioms.txt"
+          for theorem in KS.knuth_stolarsky KS.optimal_population; do
+            grep -Fx "'$theorem' depends on axioms: [propext, Classical.choice, Quot.sound]" "$RUNNER_TEMP/ks-axioms.txt"
+          done
