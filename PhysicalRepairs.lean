@@ -1,4 +1,9 @@
-import PhysicalAttach
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import PhysicalAttach
+
+@[expose] public section
 
 /-! Physical repairs for the exceptional adjacent uses of the skipped input.
 All the additions here use their immediate predecessor. The results list

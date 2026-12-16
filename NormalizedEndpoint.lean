@@ -1,7 +1,12 @@
-import NormalizedMass
-import NormalizedGeometry
-import NormalizedRoles
-import MarkedEndpoint
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import NormalizedMass
+public import NormalizedGeometry
+public import NormalizedRoles
+public import MarkedEndpoint
+
+@[expose] public section
 
 /-! The Knuth–Stolarsky inequality for arbitrarily many normalized fork
 blocks, with arbitrary ordinary pieces between them and at either end. -/

@@ -1,67 +1,70 @@
-import Endpoint
-import StarPaths
-import Blocks
-import MarkedBranches
-import DeletionLinks
-import PortGeometry
-import PrefixMass
-import Propagation
-import Roles
-import Layouts
-import Scalar
-import ZeroPacking
-import CommonGate
-import HeavyRanks
-import Absorption
-import LayoutCoverage
-import Rectangle
-import MarkedRegression
-import FactorMap
-import ZeroCore
-import FactorCover
-import GraphRank
-import ResidualBridge
-import Grades
-import Crossings
-import GradeProduct
-import GradeCounts
-import Escape
-import BinAdmission
-import Admission
-import AbsorbedMass
-import WeightAdmission
-import AnchorAdmission
-import GraphWords
-import ProperCuts
-import TraceAdmission
-import Coverage
-import Simplicial
-import LayoutTerms
-import LayoutLabels
-import LayoutMass
-import LayoutRows
-import LayoutVerdict
-import LayoutDescent
-import LayoutStep
-import LayoutExtremal
-import LayoutExclusion
-import OrdinaryCoverage
-import OrdinarySplit
-import LayoutMarginal
-import OrdinaryMinimal
-import OrdinaryPositive
-import OrdinaryInterval
-import StarInterval
-import MarkedInterval
-import PhysicalReduction
-import PhysicalObstruction
-import PhysicalLayers
-import PhysicalSix
-import MarkedEndpoint
-import NormalizedGeometry
-import NormalizedRoles
-import NormalizedEndpoint
-import PhysicalFour
-import KnuthStolarsky
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import Endpoint
+public import StarPaths
+public import Blocks
+public import MarkedBranches
+public import DeletionLinks
+public import PortGeometry
+public import PrefixMass
+public import Propagation
+public import Roles
+public import Layouts
+public import Scalar
+public import ZeroPacking
+public import CommonGate
+public import HeavyRanks
+public import Absorption
+public import LayoutCoverage
+public import Rectangle
+public import MarkedRegression
+public import FactorMap
+public import ZeroCore
+public import FactorCover
+public import GraphRank
+public import ResidualBridge
+public import Grades
+public import Crossings
+public import GradeProduct
+public import GradeCounts
+public import Escape
+public import BinAdmission
+public import Admission
+public import AbsorbedMass
+public import WeightAdmission
+public import AnchorAdmission
+public import GraphWords
+public import ProperCuts
+public import TraceAdmission
+public import Coverage
+public import Simplicial
+public import LayoutTerms
+public import LayoutLabels
+public import LayoutMass
+public import LayoutRows
+public import LayoutVerdict
+public import LayoutDescent
+public import LayoutStep
+public import LayoutExtremal
+public import LayoutExclusion
+public import OrdinaryCoverage
+public import OrdinarySplit
+public import LayoutMarginal
+public import OrdinaryMinimal
+public import OrdinaryPositive
+public import OrdinaryInterval
+public import StarInterval
+public import MarkedInterval
+public import PhysicalReduction
+public import PhysicalObstruction
+public import PhysicalLayers
+public import PhysicalSix
+public import MarkedEndpoint
+public import NormalizedGeometry
+public import NormalizedRoles
+public import NormalizedEndpoint
+public import PhysicalFour
+public import KnuthStolarsky
 
 /-! The Knuth–Stolarsky theorem and supporting formalizations. See README.md. -/

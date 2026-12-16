@@ -1,5 +1,10 @@
-import PhysicalProtect
-import PhysicalPorts
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import PhysicalProtect
+public import PhysicalPorts
+
+@[expose] public section
 
 /-! Eliminate the least unresolved cut using only its actual inlet,
 two live exits and the gate count between them. -/

@@ -1,12 +1,17 @@
-import MarkedBranches
-import PortGeometry
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import MarkedBranches
+public import PortGeometry
+
+@[expose] public section
 
 namespace KS.MarkedRegression
 open KS.MarkedBranches
 
 -- z tells whether the one ordinary zero is included in the independent set.
 -- Both children meet z and remain mutually compatible on the split ports.
-private def singletonRoot : Root Bool :=
+def singletonRoot : Root Bool :=
   ⟨2, ⟨1, Bool.not⟩, ⟨1, Bool.not⟩⟩
 
 theorem double_marked_singleton :
@@ -16,7 +21,7 @@ theorem double_marked_singleton :
 
 -- A weight-two root with two free weight-one children and an independent
 -- ordinary zero. The isolated child pieces must be fresh.
-private def freeRoot : Root Bool :=
+def freeRoot : Root Bool :=
   ⟨2, ⟨1, fun _ => true⟩, ⟨1, fun _ => true⟩⟩
 
 theorem two_free_children :

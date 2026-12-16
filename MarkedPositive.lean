@@ -1,7 +1,12 @@
-import OrdinarySplit
-import MarkedCoverage
-import MarkedClass
-import LayoutMarginal
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import OrdinarySplit
+public import MarkedCoverage
+public import MarkedClass
+public import LayoutMarginal
+
+@[expose] public section
 
 /-! The positive case for a marked interval graph. Starting with the
 given unpartitioned graph, optimize the zero partition, integrate the

@@ -1,5 +1,10 @@
-import PrefixMass
-import Scalar
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import PrefixMass
+public import Scalar
+
+@[expose] public section
 
 /-! Equation (6) for a fixed set of light vertices and arbitrary outside choices. -/
 namespace KS.GraphRank
@@ -8,7 +13,7 @@ open KS.Propagation (population)
 noncomputable section
 open Classical
 
-private def sumOn {X : Type} (xs : List X) (f : X → Nat) := (xs.map f).sum
+def sumOn {X : Type} (xs : List X) (f : X → Nat) := (xs.map f).sum
 private theorem sum_plus {X : Type} (xs : List X) (f h : X → Nat) :
     sumOn xs (fun x => f x + h x) = sumOn xs f + sumOn xs h := by
   induction xs with
@@ -113,8 +118,8 @@ theorem residualCount_filter (g : Graph V A) (rs : List V) (ok : List V → Bool
   | nil => rfl
   | cons s ls ih =>
     by_cases h : ok s = true
-    · rw [List.map_cons,List.sum_cons,if_pos ((correct s).mp h),ih,List.filter_cons_of_pos h,List.length_cons,Nat.add_comm]
-    · rw [List.map_cons,List.sum_cons,if_neg (mt (correct s).mpr h),ih,Nat.zero_add,List.filter_cons_of_neg h]
+    · rw [List.map_cons,List.sum_cons,ite_eq_left ((correct s).mp h),ih,List.filter_cons_of_pos h,List.length_cons,Nat.add_comm]
+    · rw [List.map_cons,List.sum_cons,ite_eq_right (mt (correct s).mpr h),ih,Nat.zero_add,List.filter_cons_of_neg h]
 
 theorem residualCount_mass (g : Graph V A) (rs : List V) (zero : cost g rs = 0)
     (free : ∀ x ∈ rs, ∀ y ∈ rs, ¬g.rules.requires x y) :
@@ -165,7 +170,7 @@ theorem conditional_bound (g : Graph V A) (full light rs o : List V) (hzero : co
         by_cases ok : relaxed g full (o++(l++z))
         · have iok : independent z := by
             intro i hi j hj; exact ok.1 i (by simp [hi]) j (by simp [hj])
-          simp only [ok,iok,if_true,Nat.one_mul]
+          simp only [ok,iok,ite_true,Nat.one_mul]
           unfold KS.Propagation.units E
           rw [←Nat.pow_add]
           exact Nat.pow_le_pow_right (by decide) (by omega)

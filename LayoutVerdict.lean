@@ -1,6 +1,11 @@
-import Layouts
-import GraphWords
-import ProperCuts
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import Layouts
+public import GraphWords
+public import ProperCuts
+
+@[expose] public section
 
 /-! Arithmetic soundness of the ordinary layout checker at an arbitrary light
 prefix. Actual light insertions pay for all their fresh anchors. An arbitrarily

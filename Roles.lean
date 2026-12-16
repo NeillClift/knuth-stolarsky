@@ -1,4 +1,9 @@
-import Std
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import Std
+
+@[expose] public section
 
 /-!
 # The finite marked-role theorem
@@ -71,7 +76,7 @@ def Admissible (t : Trace) (p : Role) : Prop :=
   p.root < t.light.length ∧ p.first < t.light.length ∧
     (∀ j ∈ p.second.toList, j < t.light.length) ∧ permitted t p = true
 
-private def candidates (t : Trace) : List Role :=
+def candidates (t : Trace) : List Role :=
   let pos := List.range t.light.length
   pos.flatMap fun r => pos.flatMap fun c =>
     (none :: pos.map some).map fun d => ⟨r,c,d⟩

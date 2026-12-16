@@ -1,7 +1,12 @@
-import NormalizedChain
-import NormalizedPieceGraph
-import Simplicial
-import MarkedClass
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import NormalizedChain
+public import NormalizedPieceGraph
+public import Simplicial
+public import MarkedClass
+
+@[expose] public section
 
 /-! Labels, edges, weights and chronological vertex lists of the graph
 associated with a normalized physical construction. Only `verts` is used. -/
@@ -51,7 +56,7 @@ def conflict : (c : Chain) → Label c → Label c → Prop
   | .step _ _ p,.inr (.inr i),.inr (.inr j) => (NormalizedPieceGraph.rules p).conflict i j
   | .step _ _ _,_,_ => False
 
-private theorem reflFree (c : Chain) (x : Label c) : ¬conflict c x x := by
+theorem reflFree (c : Chain) (x : Label c) : ¬conflict c x x := by
   induction c with
   | init p => exact (NormalizedPieceGraph.rules p).irreflexive _
   | step c f p ih =>
@@ -60,7 +65,7 @@ private theorem reflFree (c : Chain) (x : Label c) : ¬conflict c x x := by
     · cases t <;> exact id
     · exact (NormalizedPieceGraph.rules p).irreflexive _
 
-private theorem symmetric (c : Chain) (x y : Label c) : conflict c x y → conflict c y x := by
+theorem symmetric (c : Chain) (x y : Label c) : conflict c x y → conflict c y x := by
   induction c with
   | init p => exact (NormalizedPieceGraph.rules p).symmetric _ _
   | step c f p ih =>

@@ -1,4 +1,9 @@
-import NormalizedFamilies
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import NormalizedFamilies
+
+@[expose] public section
 
 /-! Exact dyadic scale of the graph of a normalized physical chain. -/
 namespace KS.NormalizedMass

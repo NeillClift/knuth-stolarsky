@@ -1,4 +1,9 @@
-import PortGeometry
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import PortGeometry
+
+@[expose] public section
 
 /-!
 # Simultaneous absorption of zero anchors contained in a positive interval

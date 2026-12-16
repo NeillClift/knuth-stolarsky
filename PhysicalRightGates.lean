@@ -1,5 +1,10 @@
-import PhysicalRightPrefix
-import PhysicalRightRoute
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import PhysicalRightPrefix
+public import PhysicalRightRoute
+
+@[expose] public section
 
 /-! On the actual four-crossing witness, the only possible ordinary
 nondoubling strictly between the two injections is the gate immediately
@@ -12,7 +17,7 @@ theorem tally_lt_of_hit {f : Nat→Bool} {l k j : Nat} (lk : l≤k) (kj : k<j)
   have mono : Monotone (tally f) := monotone_nat_of_le_succ (fun _ => Nat.le_add_right _ _)
   have x := mono lk
   have y := mono (show k+1≤j by omega)
-  simp only [tally,hit,if_true] at y
+  simp only [tally,hit,ite_true] at y
   omega
 
 /-- Parent labels of each addition that doubles its projected value:
@@ -34,7 +39,7 @@ theorem actual_doubles (p : Parents) {r t u : Nat}
   have le (d : Bool) : C (p j d)≤2^(M j) := by
     rw [eq]; exact Nat.pow_le_pow_right (by decide) (mono (Nat.le_of_lt_succ (p j d).isLt))
   have recu : C (j+1)=C (p j false)+C (p j true) := by
-    change paths p r (j+1)=_; rw [paths,if_neg (by omega)]
+    change paths p r (j+1)=_; rw [paths,ite_eq_right (by omega)]
   have gain := exact_ (j+1) (by omega) (by omega)
   change C (j+1)=2^(M (j+1)) at gain
   have step : M (j+1)=M j+1 := by simp [M,tally,ins]

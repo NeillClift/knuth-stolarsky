@@ -1,4 +1,9 @@
-import LayoutDescent
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import LayoutDescent
+
+@[expose] public section
 
 /-! The branch determined by inserting one actual positive vertex. -/
 namespace KS.LayoutStep

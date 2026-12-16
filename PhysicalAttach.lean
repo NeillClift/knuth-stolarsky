@@ -1,5 +1,10 @@
-import PhysicalTopSplit
-import PhysicalSurplus
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import PhysicalTopSplit
+public import PhysicalSurplus
+
+@[expose] public section
 
 /-!
 # Reattaching an arbitrary labelled suffix
@@ -46,7 +51,7 @@ theorem reattach (a u : Nat → Nat) (p q : Parents) {t k L : Nat}
     Nonempty (Splice a u p q t k L) := by
   classical
   let v (j : Nat) := if j≤k then u j else a (t+(j-k))
-  have pref (j : Nat) (h : j≤k) : v j=u j := if_pos h
+  have pref (j : Nat) (h : j≤k) : v j=u j := ite_eq_left h
   have suff (s : Nat) : v (k+s)=a (t+s) := by
     cases s with
     | zero => simpa using (pref k le_rfl).trans eq
@@ -66,7 +71,7 @@ theorem reattach (a u : Nat → Nat) (p q : Parents) {t k L : Nat}
     by_cases atJoin : j=t
     · subst j; exact ⟨join.le,by rw [join,pref k le_rfl,eq]⟩
     have no : ¬t≤j := by have := h.1; omega
-    simp only [idx,if_neg no,dif_pos h]
+    simp only [idx,ite_eq_right no,dite_eq_left h]
     obtain ⟨bound,val⟩ := (available j h).choose_spec
     exact ⟨bound,(pref _ bound).trans val⟩
   have readSlot (s : Nat) (end_ : t+s<L) (b : Bool) : idx (p (t+s) b) ≤ k+s ∧
@@ -180,7 +185,7 @@ private theorem disjoint_seed (p : Parents) {r s u L : Nat} (rs : r≤s) (su : s
     ∀ j≤L, 0<paths p u j → paths p s j=0 := by
   intro j
   induction j using Nat.strong_induction_on with
-  | h j ih =>
+  | ind j ih =>
     intro jb reach
     by_cases e : j=u
     · simpa only [e] using uz
@@ -191,8 +196,8 @@ private theorem disjoint_seed (p : Parents) {r s u L : Nat} (rs : r≤s) (su : s
     | succ j =>
       have u_ne : u≠j+1 := by omega
       have s_ne : s≠j+1 := by omega
-      rw [paths,if_neg u_ne] at reach
-      rw [paths,if_neg s_ne]
+      rw [paths,ite_eq_right u_ne] at reach
+      rw [paths,ite_eq_right s_ne]
       have branch (b : Bool) (bpos : 0<paths p u (p j b)) : paths p s (p j (!b))=0 := by
         have z := ih _ (p j b).isLt ((p j b).isLt.le.trans jb) bpos
         by_contra! hp
@@ -242,7 +247,7 @@ theorem full_protects_reads (p : Parents) {i t L : Nat} {b : Bool} (later : i<t)
   by_contra! fail
   have zp : paths p (t+1) (p j d)=0 := paths_before _ _ _ (by rw [read]; omega)
   have jp := positive (j+1) (by omega) jl
-  rw [paths,if_neg (show t+1≠j+1 by omega)] at jp
+  rw [paths,ite_eq_right (show t+1≠j+1 by omega)] at jp
   have other : 0<paths p (t+1) (p j (!d)) := by cases d <;> simp_all
   have after : t+1≤(p j (!d)).val := by
     by_contra! lo; have := paths_before p (t+1) (p j (!d)).val lo; omega

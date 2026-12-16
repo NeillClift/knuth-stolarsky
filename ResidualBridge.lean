@@ -1,6 +1,11 @@
-import ZeroCore
-import FactorCover
-import GraphRank
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import ZeroCore
+public import FactorCover
+public import GraphRank
+
+@[expose] public section
 
 /-! Link the residual count of the actual weighted graph to the packing
 bound for a smallest maximizing deletion of the original zero graph. -/

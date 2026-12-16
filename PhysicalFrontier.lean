@@ -1,5 +1,10 @@
-import PhysicalPeeling
-import PhysicalSealedAccess
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import PhysicalPeeling
+public import PhysicalSealedAccess
+
+@[expose] public section
 
 /-! A cut usable inside an arbitrary protected suffix. All additions through
 the first live interface are chronological after the active hole. The

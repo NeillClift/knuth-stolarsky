@@ -1,4 +1,9 @@
-import Endpoint
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import Endpoint
+
+@[expose] public section
 
 /-! Standard shortest-addition-chain formulation. The minimum below is
 taken over finite strictly increasing chains. The statement on the site
@@ -24,10 +29,10 @@ def length (n : Nat) : Nat :=
   if pos : 0<n then Nat.find (exists_sorted n pos) else 0
 
 theorem attained (n : Nat) (pos : 0<n) : Nonempty (Sorted n (length n)) := by
-  simpa only [length,dif_pos pos] using Nat.find_spec (exists_sorted n pos)
+  simpa only [length,dite_eq_left pos] using Nat.find_spec (exists_sorted n pos)
 
 theorem le_sorted {n k} (pos : 0<n) (c : Sorted n k) : length n≤k := by
-  simpa only [length,dif_pos pos] using Nat.find_min' (exists_sorted n pos) ⟨c⟩
+  simpa only [length,dite_eq_left pos] using Nat.find_min' (exists_sorted n pos) ⟨c⟩
 
 theorem le_site {n k c} (pos : 0<n) (w : SiteChain n k c) : length n≤k := by
   obtain ⟨d,dk,⟨s⟩⟩ := normalize w

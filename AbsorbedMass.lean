@@ -1,5 +1,10 @@
-import Grades
-import Mathlib.Tactic.Ring
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import Grades
+public import Mathlib.Tactic.Ring
+
+@[expose] public section
 
 /-! Preservation of the actual graph mass under simultaneous anchor absorption.
 Cost is only invariant for admissible selections. The cost of an entire prefix
@@ -125,9 +130,9 @@ theorem mass_eq (g : Graph V A) (move : V → A → Prop) (av : List V)
   have sub := sublist_of_choice hs
   by_cases ok : relaxed g av s
   · have ok' : relaxed (absorb g move) av s := ok
-    simp only [term,if_pos ok,if_pos ok',admissible_cost g move av s valid sub (sub.nodup nd) ok]
+    simp only [term,ite_eq_left ok,ite_eq_left ok',admissible_cost g move av s valid sub (sub.nodup nd) ok]
   · have ok' : ¬ relaxed (absorb g move) av s := ok
-    simp only [term,if_neg ok,if_neg ok']
+    simp only [term,ite_eq_right ok,ite_eq_right ok']
 
 section geometry
 

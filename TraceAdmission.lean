@@ -1,7 +1,12 @@
-import Admission
-import WeightAdmission
-import AnchorAdmission
-import GraphWords
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import Admission
+public import WeightAdmission
+public import AnchorAdmission
+public import GraphWords
+
+@[expose] public section
 
 /-! How the actual scalar survivor table applies to vertex-labelled graphs. -/
 namespace KS.TraceAdmission

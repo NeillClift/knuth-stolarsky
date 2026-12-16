@@ -1,4 +1,9 @@
-import HeavyRanks
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import HeavyRanks
+
+@[expose] public section
 
 /-! The cumulative grade cap permits at most k ones and then one grade at
 each successive rank in the extremal product. A rational 5/3 bounds the

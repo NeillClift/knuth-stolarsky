@@ -1,5 +1,10 @@
-import NormalizedSelection
-import Mathlib.Data.List.Nodup
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import NormalizedSelection
+public import Mathlib.Data.List.Nodup
+
+@[expose] public section
 
 /-! Bijection between the physical fork/interval records and the labelled
 independent, prerequisite-closed subsets of the global marked graph. -/

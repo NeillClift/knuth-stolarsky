@@ -1,6 +1,12 @@
-import NormalizedPorts
-import LayoutTerms
-import Mathlib.Data.List.Sort
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import NormalizedPorts
+public import LayoutTerms
+public import Mathlib.Data.List.Sort
+public import Mathlib.Data.List.Perm.Subperm
+
+@[expose] public section
 
 /-! Complete selection list for one physical piece on the interval graph. -/
 namespace KS.NormalizedPieceGraph
@@ -28,7 +34,7 @@ theorem desc (p : Piece) (n : Nat) : (gates p n).Pairwise (· > ·) := by
   | succ i ih =>
     by_cases h : isDouble p i
     · simp [gates,h,ih]
-    · simp only [gates,h,if_false,List.pairwise_cons]; exact ⟨fun j hj => ((gate_mem _ _ _).mp hj).1,ih⟩
+    · simp only [gates,h,ite_false,List.pairwise_cons]; exact ⟨fun j hj => ((gate_mem _ _ _).mp hj).1,ih⟩
 
 theorem choice_iff {α : Type} {s vs : List α} : s∈choices vs ↔ s.Sublist vs := by
   refine ⟨sublist_of_choice,?_⟩
@@ -100,7 +106,7 @@ theorem selections_perm (p : Piece) (l r : Bool) :
       change (↑(j+1):Int)<↑(i+1) at cmp
       omega)
     refine ⟨List.sublist_of_subperm_of_pairwise (r:=(· ≥ ·))
-      (List.subperm_of_subset (ord.imp (fun h => Nat.ne_of_gt h))
+      (List.Nodup.subperm (ord.imp (fun h => Nat.ne_of_gt h))
         (fun i hi => (gate_mem _ _ _).mpr ⟨(items _ hi).1,(items _ hi).2.1⟩))
       (ord.imp (fun h => Nat.le_of_lt h)) ((desc p p.length).imp (fun h => Nat.le_of_lt h)),
       (ind_iff p s ord).mpr spaced,?_⟩

@@ -1,4 +1,9 @@
-import LayoutRows
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import LayoutRows
+
+@[expose] public section
 
 /-! At either extremal residual count, blocking a single residual vertex
 removes at least three independent selections. Only cardinalities and

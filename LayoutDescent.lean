@@ -1,6 +1,11 @@
-import LayoutVerdict
-import LayoutLabels
-import LayoutTerms
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import LayoutVerdict
+public import LayoutLabels
+public import LayoutTerms
+
+@[expose] public section
 
 /-! Follow the actual graph inside a checked tree. The layout path can choose
 different anchor labels and clash masks at each prefix. A least violation would
@@ -54,7 +59,7 @@ private theorem checked_child (rows : List Nat) {r c depth W D w b : Nat} {terms
   | none =>
     simp only [e] at parent
     have hit := List.all_eq_true.mp parent shared (List.mem_range.mpr hs)
-    rw [if_neg (Nat.not_lt.mpr hb)] at hit
+    rw [ite_eq_right (Nat.not_lt.mpr hb)] at hit
     exact List.all_eq_true.mp hit clashes (List.mem_range.mpr hc)
 
 /-- The checked root excludes a least graph violation if the masks enumerate

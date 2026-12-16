@@ -1,6 +1,11 @@
-import PhysicalCrossingBounds
-import PhysicalReduction
-import PhysicalThree
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import PhysicalCrossingBounds
+public import PhysicalReduction
+public import PhysicalThree
+
+@[expose] public section
 
 /-! Necessary conditions on an actual shortest-length counterexample to the
 site statement. All crossings below are parent *occurrences* reaching the
@@ -22,8 +27,8 @@ theorem delete_unused (a : Nat→Nat) (p : Parents) {j L : Nat}
     (pos : 0<j) (inside : j<L) (unused : ∀ i<L, ∀ b, (p i b).val ≠ j) :
     ∃ u, SiteChain (a L) (L-1) u := by
   let old (i : Nat) := if i<j then i else i+1
-  have first : old 0=0 := if_pos pos
-  have last : old (L-1)=L := by simp only [old,if_neg (show ¬L-1<j by omega)]; omega
+  have first : old 0=0 := ite_eq_left pos
+  have last : old (L-1)=L := by simp only [old,ite_eq_right (show ¬L-1<j by omega)]; omega
   use fun i => a (old i)
   refine ⟨by simpa only [first] using start,congrArg a last,?_⟩
   intro i hi bound
@@ -35,10 +40,10 @@ theorem delete_unused (a : Nat→Nat) (p : Parents) {j L : Nat}
     have diff := unused k small b
     have lt := (p k b).isLt
     by_cases h : (p k b).val<j
-    · exact ⟨_,by dsimp [old] at step; split at step <;> omega,if_pos h⟩
+    · exact ⟨_,by dsimp [old] at step; split at step <;> omega,ite_eq_left h⟩
     · refine ⟨(p k b).val-1,?_,?_⟩
       · dsimp [old] at step; split at step <;> omega
-      · simp only [old,if_neg (show ¬ (p k b).val-1<j by omega)]; omega
+      · simp only [old,ite_eq_right (show ¬ (p k b).val-1<j by omega)]; omega
   obtain ⟨x,hx,px⟩ := lift false
   obtain ⟨y,hy,py⟩ := lift true
   exact ⟨x,hx,y,hy,by change a (old i)=a (old x)+a (old y); rw [←step,px,py,gates k small]⟩
@@ -46,7 +51,7 @@ theorem delete_unused (a : Nat→Nat) (p : Parents) {j L : Nat}
 theorem paths_dominate (p : Parents) {j h : Nat} (positive : 0<paths p j h) (i : Nat) :
     paths p h i ≤ paths p j i := by
   induction i using Nat.strong_induction_on with
-  | h i ih =>
+  | ind i ih =>
     by_cases eq : i=h
     · subst i; rw [at_self]; omega
     by_cases zero : i<j
@@ -59,7 +64,7 @@ theorem paths_dominate (p : Parents) {j h : Nat} (positive : 0<paths p j h) (i :
     cases i with
     | zero => omega
     | succ i =>
-      rw [paths,if_neg (Ne.symm eq),paths,if_neg (Ne.symm eqj)]
+      rw [paths,ite_eq_right (Ne.symm eq),paths,ite_eq_right (Ne.symm eqj)]
       exact Nat.add_le_add (ih _ (p i false).isLt) (ih _ (p i true).isLt)
 
 /-- All positive gates must have a later read in a chain giving a least-length
@@ -79,14 +84,14 @@ theorem all_live (a : Nat→Nat) (p : Parents) {L : Nat}
     (shorter : Shorter L) (bad : L<score (a L)) (j : Nat) (pos : 0<j) (hj : j≤L) :
     0<paths p j L := by
   induction dist : L-j using Nat.strong_induction_on generalizing j with
-  | h k ih =>
+  | ind k ih =>
     by_cases eq : j=L
     · subst j; rw [at_self]; decide
     obtain ⟨i,hi,b,edge⟩ := has_read a p start gates shorter bad j pos (by omega)
     have before := (p i b).isLt
     have later := ih (L-(i+1)) (by omega) (i+1) (by omega) (by omega) rfl
     have reaches : 0<paths p j (i+1) := by
-      rw [paths,if_neg (by omega)]
+      rw [paths,ite_eq_right (by omega)]
       have one := at_self p j
       cases b <;> simp_all
     exact Nat.lt_of_lt_of_le later (paths_dominate p reaches L)

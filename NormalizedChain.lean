@@ -1,5 +1,10 @@
-import NormalizedPorts
-import Mathlib.Tactic.Ring
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import NormalizedPorts
+public import Mathlib.Tactic.Ring
+
+@[expose] public section
 
 /-! Unrestricted length compositions of normalized fork blocks. A selection
 stores its physical choices, never just its summed exponent. This distinguishes

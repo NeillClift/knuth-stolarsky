@@ -1,6 +1,11 @@
-import GraphRank
-import LayoutTerms
-import Mathlib.Data.List.Basic
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import GraphRank
+public import LayoutTerms
+public import Mathlib.Data.List.Basic
+
+@[expose] public section
 
 /-! Binary masks indexed by actual vertex and anchor occurrences. -/
 namespace KS.LayoutLabels
@@ -37,8 +42,8 @@ theorem population_code (p : A → Prop) (xs : List A) : population (code p xs) 
   | cons x xs ih =>
     rw [population_step,code,number]
     by_cases h : p x
-    · rw [if_pos h,show (1+2*code p xs)/2=code p xs by omega,ih]; omega
-    · rw [if_neg h,show (0+2*code p xs)/2=code p xs by omega,ih]; omega
+    · rw [ite_eq_left h,show (1+2*code p xs)/2=code p xs by omega,ih]; omega
+    · rw [ite_eq_right h,show (0+2*code p xs)/2=code p xs by omega,ih]; omega
 
 theorem number_length (p : A → Prop) (xs : List A) : number p xs = (xs.filter (fun x => decide (p x))).length := by
   induction xs with

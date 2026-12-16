@@ -1,4 +1,9 @@
-import PhysicalFour
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import PhysicalFour
+
+@[expose] public section
 
 /-! Population budgets and the rigidity of the physical prefix at a
 four-occurrence cut with one skipped entry and two later reads of that entry. -/
@@ -101,7 +106,7 @@ theorem room_access {L h i} {q : Program L h} (ob : Access q i) :
     height q.p i L+3≤L := by
   have route := ob.route
   have charge := crossing_charge q.p (Nat.zero_lt_succ i) route
-  rw [if_pos (show i+1≤L from ob.atGate)] at charge
+  rw [ite_eq_left (show i+1≤L from ob.atGate)] at charge
   change (allCross q.p (i+1) L).length+tally (inner q.p (i+1)) L+min i L≤L+1 at charge
   rw [min_eq_left ob.atGate.le] at charge
   have within : cutSet q.p (i+1) L ⊆ (allCross q.p (i+1) L).toFinset := by

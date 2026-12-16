@@ -1,5 +1,10 @@
-import PhysicalPieces
-import PhysicalMinimal
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import PhysicalPieces
+public import PhysicalMinimal
+
+@[expose] public section
 
 /-! Process a difficult program from the right. The protected portion is
 recorded by its actual physical gate positions, two live input indices,

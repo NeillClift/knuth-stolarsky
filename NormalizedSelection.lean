@@ -1,4 +1,9 @@
-import NormalizedGraph
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import NormalizedGraph
+
+@[expose] public section
 
 /-! Decomposition of a real graph selection across the older graph,
 the three fork labels, and the new piece. -/

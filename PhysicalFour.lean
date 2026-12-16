@@ -1,7 +1,12 @@
-import PhysicalFive
-import PhysicalMinimal
-import PhysicalTopSplit
-import PhysicalLayers
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import PhysicalFive
+public import PhysicalMinimal
+public import PhysicalTopSplit
+public import PhysicalLayers
+
+@[expose] public section
 
 /-! At the last hole of a counterexample minimizing length, number of holes,
 and last-hole position, exactly two later gates read the immediately bypassed

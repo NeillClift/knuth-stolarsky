@@ -1,5 +1,10 @@
-import Endpoint
-import StarPaths
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import Endpoint
+public import StarPaths
+
+@[expose] public section
 
 /-! An end-to-end subclass of the star argument. If every proper jump crosses a
 common gate, the minor summand of each such jump is a power of two. The binary

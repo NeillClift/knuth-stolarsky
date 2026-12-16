@@ -1,5 +1,10 @@
-import LayoutCoverage
-import PrefixMass
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import LayoutCoverage
+public import PrefixMass
+
+@[expose] public section
 
 /-! The term list in the finite layout search is an explicit list of
 independent positive selections. Prefixes below are newest vertex first,

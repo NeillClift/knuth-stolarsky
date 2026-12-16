@@ -1,5 +1,10 @@
-import OrdinaryMinimal
-import OrdinaryPositive
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import OrdinaryMinimal
+public import OrdinaryPositive
+
+@[expose] public section
 
 /-! The weighted independence-polynomial bound for ordinary interval graphs.
 The induction is on vertex count; smoothing may change the weights. -/
@@ -23,7 +28,7 @@ private theorem holds (p : V → P × Interval) [Fintype V] [DecidableEq V] (r :
     (rep : ∀ x ∈ vs, ∀ y ∈ vs, x ≠ y → (r.conflict x y ↔ locatedMeet (p x) (p y))) :
     Holds vs.length (cost (ordinary r w) vs) (tightMass (ordinary r w) vs) := by
   induction k : vs.length using Nat.strong_induction_on generalizing vs w with
-  | h k ih =>
+  | ind k ih =>
     rw [←k]
     by_cases empty : vs=[]
     · subst vs

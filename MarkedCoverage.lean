@@ -1,5 +1,10 @@
-import Coverage
-import MarkedOwnership
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import Coverage
+public import MarkedOwnership
+
+@[expose] public section
 
 /-! The marked graph before absorption satisfies its population
 inequality provided its proper positive subfamilies are below the full binade. -/

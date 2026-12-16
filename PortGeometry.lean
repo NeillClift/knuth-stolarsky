@@ -1,4 +1,9 @@
-import Std
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import Std
+
+@[expose] public section
 
 /-!
 # Replacing a fixed or unary marked root by ordinary intervals

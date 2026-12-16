@@ -1,4 +1,9 @@
-import PhysicalSurplus
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import PhysicalSurplus
+
+@[expose] public section
 
 /-! At a five-occurrence cut in the high binade, a nested pair of later
 injections has a single physical replay. Its cost pays for the one additional
@@ -28,7 +33,7 @@ theorem reaches_through {L h i u} {q : Program L h}
     by_cases eq : s=j+1
     · simp [paths,eq]
     · have earlier := ih (by omega) (by omega)
-      rw [paths,if_neg eq]
+      rw [paths,ite_eq_right eq]
       rcases chron j (by omega) (by omega) with f|t
       · rw [f]; omega
       · rw [t]; omega
@@ -112,7 +117,7 @@ theorem increasing_sources_of_cut {L h i} {q : Program L h} (ob : FiveInputs q i
     rw [eq,←a,←b,←Nat.add_assoc,joined,←c,←d]; omega
   have room : H+4≤L := by
     have charge := crossing_charge q.p (Nat.zero_lt_succ i) ob.route
-    rw [if_pos (show i+1≤L from ob.atGate)] at charge
+    rw [ite_eq_left (show i+1≤L from ob.atGate)] at charge
     change (allCross q.p (i+1) L).length+tally (inner q.p (i+1)) L+min i L≤L+1 at charge
     rw [min_eq_left ob.atGate.le] at charge
     have within : S ⊆ (allCross q.p (i+1) L).toFinset := by

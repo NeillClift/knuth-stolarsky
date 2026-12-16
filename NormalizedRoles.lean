@@ -1,4 +1,9 @@
-import NormalizedGraph
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import NormalizedGraph
+
+@[expose] public section
 
 /-! A physical fork has two positive children and one optional root. Its
 boundary contacts remain unique even when both ports meet the same gate. -/
@@ -7,9 +12,9 @@ open KS.Blocks KS.NormalizedPorts KS.NormalizedChain KS.NormalizedGraph KS.Marke
 noncomputable section
 open Classical
 
-private inductive Role | ordinary | root | child deriving DecidableEq
+inductive Role | ordinary | root | child deriving DecidableEq
 
-private def role : (c : Chain) → Label c → Role
+def role : (c : Chain) → Label c → Role
   | .init _,_ => .ordinary
   | .step c _ _,.inl a => role c a
   | .step _ _ _,.inr (.inl .root) => .root
@@ -32,7 +37,7 @@ private theorem tailUnique (c : Chain) {a b : Label c} (ha : trailing c a) (hb :
       | exact hb.elim
       | exact congrArg _ (congrArg _ (Nat.add_right_cancel (ha.2.trans hb.2.symm)))
 
-private theorem reqRoles (c : Chain) (x z : Label c) (req : requires c x z) :
+theorem reqRoles (c : Chain) (x z : Label c) (req : requires c x z) :
     role c x=.child ∧ role c z=.root ∧ 1≤w c x ∧ 2≤w c z := by
   induction c with
   | init => exact req.elim
@@ -45,7 +50,7 @@ private theorem reqRoles (c : Chain) (x z : Label c) (req : requires c x z) :
       | exact ih _ _ req
       | exact ⟨rfl,rfl,f.e_pos,f.q_min⟩ | exact ⟨rfl,rfl,f.d_pos,f.q_min⟩
 
-private theorem clear (c : Chain) (x y : Label c) (root : role c x=.root) : ¬conflict c x y := by
+theorem clear (c : Chain) (x y : Label c) (root : role c x=.root) : ¬conflict c x y := by
   induction c with
   | init => cases root
   | step c f p ih =>
@@ -58,7 +63,7 @@ private theorem clear (c : Chain) (x y : Label c) (root : role c x=.root) : ¬co
       | exact ih _ _ root
       | exact fun h => by have := (tailOrd c _ h).symm.trans root; contradiction
 
-private theorem unique (c : Chain) (x y z : Label c) (xy : requires c x y) (xz : requires c x z) : y=z := by
+theorem unique (c : Chain) (x y z : Label c) (xy : requires c x y) (xz : requires c x z) : y=z := by
   induction c with
   | init => exact xy.elim
   | step c f p ih =>
@@ -82,7 +87,7 @@ private theorem mem_gate {c : Chain} {f : Fork} {p : Piece} {i : Nat}
   change Sum.inr (Sum.inr i)∈concat (verts c) partList (gates p p.length) at h
   simpa [concat,List.mem_append,List.mem_map] using h
 
-private theorem uniquePort (c : Chain) (x : Label c) (kid : role c x=.child)
+theorem uniquePort (c : Chain) (x : Label c) (kid : role c x=.child)
     (y : Label c) (hy : y∈verts c) (xy : conflict c x y)
     (z : Label c) (hz : z∈verts c) (xz : conflict c x z) : y=z := by
   induction c with

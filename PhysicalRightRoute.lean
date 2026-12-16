@@ -1,4 +1,9 @@
-import PhysicalInlet
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import PhysicalInlet
+
+@[expose] public section
 
 /-! At the last injection u, a gate after the active hole either uses its
 predecessor, or both its parents lie above u. This covers a protected

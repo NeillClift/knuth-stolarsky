@@ -1,4 +1,9 @@
-import PhysicalRightSplice
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import PhysicalRightSplice
+
+@[expose] public section
 
 /-! Consecutive uses of the skipped value cannot appear in a least
 counterexample. The return can require either of two labelled older

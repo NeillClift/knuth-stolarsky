@@ -1,4 +1,9 @@
-import MarkedInterval
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import MarkedInterval
+
+@[expose] public section
 
 /-! The finite list of active labels can live in an infinite label type.
 Rescaling its graph numerator to a physical integer preserves population. -/

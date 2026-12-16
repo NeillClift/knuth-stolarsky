@@ -1,5 +1,10 @@
-import Escape
-import BinAdmission
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import Escape
+public import BinAdmission
+
+@[expose] public section
 
 /-! From the actual weighted interval graph to a specific member of the finite
 binade table. Covers arbitrarily many positive intervals and grades. -/

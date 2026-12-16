@@ -1,5 +1,10 @@
-import MarkedLayoutStep
-import Simplicial
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import MarkedLayoutStep
+public import Simplicial
+
+@[expose] public section
 
 /-! Summing out labelled independent zero anchors in a weighted
 graph. For every available vertex list, an untouched anchor has two choices
@@ -30,13 +35,13 @@ private theorem avoiding (p : V → Prop) (as : List V) :
         apply List.filter_eq_nil_iff.mpr
         intro z hz
         simp [h]
-      rw [empty,ih,if_pos h]
+      rw [empty,ih,ite_eq_left h]
       simp only [List.length_nil,Nat.add_zero]; congr 1; omega
     · have same : (choices as).filter ((fun z => decide (∀ a∈z, ¬p a)) ∘ (a::·)) =
           (choices as).filter (fun z => decide (∀ a∈z, ¬p a)) := by
         apply List.filter_congr; intro z _
         simp [h]
-      rw [same,ih,if_neg h,Nat.zero_add,show as.length+1-number p as = as.length-number p as+1 by
+      rw [same,ih,ite_eq_right h,Nat.zero_add,show as.length+1-number p as = as.length-number p as+1 by
         have := bounded p as; omega,Nat.pow_succ]
       omega
 

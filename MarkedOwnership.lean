@@ -1,8 +1,13 @@
-import MarkedVerdicts
-import MarkedUnary
-import MarkedPrefixCases
-import LayoutExclusion
-import AbsorbedMass
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import MarkedVerdicts
+public import MarkedUnary
+public import MarkedPrefixCases
+public import LayoutExclusion
+public import AbsorbedMass
+
+@[expose] public section
 
 /-! Extract named light roles from actual child-to-root edges. Each pair of
 overlapping position sets in the finite classification is interpreted back on
@@ -44,7 +49,7 @@ theorem Forks.absorb {g : Graph V A} {pos rs : List V} (f : Forks g pos rs)
     obtain ⟨m,h⟩ := f.port x (pin _ hx) r (pin _ hr) rq
     exact ⟨m,fun y hy => h y (rin _ hy)⟩
 
-private abbrev tr (g : Graph V A) (light rs : List V) (C : Nat) : Trace :=
+abbrev tr (g : Graph V A) (light rs : List V) (C : Nat) : Trace :=
   ⟨rs.length,C,placements g rs light⟩
 
 private theorem stats (g : Graph V A) (light av : List V) (C i : Nat) (hi : i<light.length) :

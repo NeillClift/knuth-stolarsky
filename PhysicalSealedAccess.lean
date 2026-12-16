@@ -1,5 +1,10 @@
-import PhysicalHoleProfile
-import PhysicalInlet
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import PhysicalHoleProfile
+public import PhysicalInlet
+
+@[expose] public section
 
 /-! All numeric replay inequalities for the four-slot inlet apply to any
 chronologically accessible hole with a sealed suffix in the same minimal

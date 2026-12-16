@@ -1,4 +1,9 @@
-import AnchorAdmission
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import AnchorAdmission
+
+@[expose] public section
 
 /-! Any remaining positive vertices can be ordered afresh at a cut. Sort by
 raw weight, then order the final pair by private weight with respect to the

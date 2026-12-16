@@ -1,8 +1,13 @@
-import Scalar
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
-import Mathlib.Data.Rat.Cast.Order
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import Scalar
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
+public import Mathlib.Data.Rat.Cast.Order
+
+@[expose] public section
 
 /-! Universal coverage of the scalar binade admission test. -/
 namespace KS.BinAdmission
@@ -105,7 +110,7 @@ private theorem above_empty (ws : List Nat) (j : Nat) (h : ∀ x ∈ ws, x < j) 
   | cons x xs ih =>
     have hx : ¬ j ≤ x := Nat.not_le.mpr (h _ (by simp))
     change (if j ≤ x then activity x else 0) + aboveSum xs j = 0
-    rw [if_neg hx, ih (fun y hy => h y (by simp [hy]))]; simp
+    rw [ite_eq_right hx, ih (fun y hy => h y (by simp [hy]))]; simp
 
 /-- The finite dyadic bound is exact with arbitrary multiplicities up to j+14.
 The potential 2(j+15)·2⁻ʲ decreases by (j+14)·2⁻ʲ in one grade. -/
@@ -134,7 +139,7 @@ private theorem tail_deficit (ws : List Nat) (j : Nat) :
     by_cases h : j ≤ x
     · change ((if j ≤ x then factor x else 1)*aboveProduct xs j)*
         (1-((if j≤x then activity x else 0)+aboveSum xs j)) ≤ 1
-      simp only [if_pos h,factor]
+      simp only [ite_eq_left h,factor]
       have d : (1+activity x)*(1-(activity x+aboveSum xs j)) ≤ 1-aboveSum xs j := by
         nlinarith [mul_nonneg (act_pos x).le (above_sum_nonneg xs j),sq_nonneg (activity x)]
       calc

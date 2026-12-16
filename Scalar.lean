@@ -1,4 +1,9 @@
-import Roles
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import Roles
+
+@[expose] public section
 
 /-! Integer-lattice replay of the scalar reduction in the interval manuscript.
 All thresholds in this file are exact natural numbers. The mathematical
@@ -26,7 +31,7 @@ theorem log2ShiftAddOne (h s : Nat) (hh : h ≠ 0) (hs : s > 0) :
   | succ s =>
     have hpos : h <<< s ≠ 0 := by simpa using hh
     rw [Nat.shiftLeft_succ, Nat.log2_def]
-    rw [if_pos (by omega)]
+    rw [ite_eq_left (by omega)]
     have half : (2 * (h <<< s) + 1) / 2 = h <<< s := by omega
     rw [half, log2Shift _ _ hh]
     omega
@@ -196,7 +201,7 @@ def sameTraces (a b : List Trace) : Bool :=
 def reported (r c : Nat) : List Trace :=
   if candidate r c then survivors r c else []
 
-private def rowOK (r : Nat) : Bool :=
+def rowOK (r : Nat) : Bool :=
   (List.range 27).all fun c =>
     (!candidate r c || (rankBound r c 14 ≥ 8 && rankBound r c 13 ≥ 2)) &&
     sameTraces (reported r c) (statedFor r c)

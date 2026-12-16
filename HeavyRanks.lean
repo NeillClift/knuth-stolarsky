@@ -1,4 +1,9 @@
-import Scalar
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import Scalar
+
+@[expose] public section
 namespace KS.HeavyRanks
 open KS.Scalar
 

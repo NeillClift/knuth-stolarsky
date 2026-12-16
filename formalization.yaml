@@ -1,0 +1,184 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "The Knuth–Stolarsky inequality for addition chains"
+  description: >-
+    Starting from 1, how many additions are needed to reach a positive integer n
+    if each step can add any two earlier entries, including the same entry twice?
+    Write ν(n) for the number of ones in the binary expansion of n. We prove
+    that every such computation requires at least
+    ⌊log₂ n⌋ + ⌈log₂ ν(n)⌉ additions. Equivalently, if a shortest addition chain
+    has s steps beyond ⌊log₂ n⌋, then ν(n) ≤ 2^s. The proof covers chains that
+    skip the immediately preceding entry as often as they like.
+  authors: ["Neill Clift"]
+  responsible_maintainers: ["Neill Clift"]
+  license: "Apache-2.0"
+
+classification:
+  arxiv: ["math.NT", "math.CO"]
+  msc2020: ["11A63", "11Y16", "05C69"]
+
+sources:
+  - title: "The unrestricted Knuth–Stolarsky inequality for addition chains"
+    type: original-proof
+    relationship: other
+    authors: ["Neill Clift"]
+    id: "https://github.com/NeillClift/open-math-agents/blob/554e0aca60b41334032a737a14f9c8daa82a2a4f/research/knuth-stolarsky/lean/KnuthStolarsky.lean"
+    note: >-
+      The unrestricted argument was developed in Lean in this project. The linked
+      revision records that development on 9 December 2026. The present submission
+      packages the same proof, with a separate statement for comparison.
+      Originality here describes the source of the proof. Independent priority
+      and novelty relative to work outside this project are unknown.
+  - title: "The Knuth–Stolarsky inequality for addition chains"
+    authors: ["Neill Clift"]
+    type: paper
+    relationship: other
+    id: "https://github.com/NeillClift/knuth-stolarsky/blob/96698ca37fde50361f8b6a0d3d070ed56fcccb8e/manuscript/KS-Full-Proof.pdf"
+    location: "Section 1 and Acknowledgments"
+    note: >-
+      Companion exposition of the same argument. The manuscript credits Neill
+      Clift with OpenAI Codex. The automation account below gives the respective
+      roles in the research, formalization and writing.
+  - title: "Length of shortest addition chain for n"
+    id: "https://oeis.org/A003313"
+    location: "Formula section, lower bound using the binary weight A000120"
+    relationship: background
+    note: "OEIS states the conjecture in terms of the minimum number of additions."
+  - title: "Left to Solve problem oeis-a003313"
+    contributors:
+      - name: "@mattdorman"
+        role: "Author of the Lean problem statement"
+    id: "https://github.com/NeillClift/open-math-agents/blob/554e0aca60b41334032a737a14f9c8daa82a2a4f/statements/oeis-a003313.lean"
+    location: "OMA.S_oeis_a003313.main"
+    relationship: background
+    license: "Apache-2.0"
+    note: >-
+      The Challenge expands this statement's chain predicate and binary weight.
+      The proof develops the bound from the hypotheses and imports no proposed
+      solution from the problem statement.
+  - title: "A Lower Bound for the Scholz-Brauer Problem"
+    authors: ["Kenneth B. Stolarsky"]
+    id: "https://doi.org/10.4153/CJM-1969-077-x"
+    type: paper
+    location: "Canadian Journal of Mathematics 21 (1969), 675–683, §4, p. 681, example (4.2)"
+    relationship: background
+    note: "Asks how fast the binary weight can grow across components and gives examples attaining 2^i."
+  - title: "The Art of Computer Programming, Volume 2, Seminumerical Algorithms"
+    authors: ["Donald E. Knuth"]
+    type: book
+    location: "Section 4.6.3, discussion after Theorem C and exercise 29"
+    relationship: background
+    note: "Asks the binary population question for shortest chains."
+  - title: "A lower bound for the length of addition chains"
+    authors: ["Arnold Schönhage"]
+    id: "https://doi.org/10.1016/0304-3975(75)90008-0"
+    type: paper
+    location: "Theoretical Computer Science 1 (1975), 1–12, equation (9)"
+    relationship: background
+    note: "Proves the earlier lower bound log₂ n + log₂ ν(n) − 2.13."
+
+related_formalizations:
+  - id: "https://github.com/NeillClift/open-math-agents/tree/554e0aca60b41334032a737a14f9c8daa82a2a4f/research/knuth-stolarsky/lean"
+    relationship: builds-on
+    note: "The modular Lean development in the original research repository."
+  - id: "https://github.com/NeillClift/knuth-stolarsky/tree/96698ca37fde50361f8b6a0d3d070ed56fcccb8e"
+    relationship: builds-on
+    note: >-
+      This submission continues the standalone project. It adds a direct
+      statement of the bound with explicit hypotheses and a comparison target
+      proved from KS.knuth_stolarsky.
+
+status:
+  scope: >-
+    The compared theorem quantifies over every positive n and every sequence
+    from 1 to n built by r additions. Only indices 0 through r matter. Each
+    parent index is strictly earlier than the step it supplies. The parents
+    may coincide. The statement allows repetitions, decreases, unused entries
+    and steps omitting the immediately preceding entry. It includes r = 0
+    at n = 1. There is no bound on r, n or intermediate binary weights.
+    The operations are additions of positive integers. Subtraction and signed
+    chains are outside the statement.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "KS.knuth_stolarsky_lower_bound"
+      file: "Solution.lean"
+      comparator_config: "comparator.json"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      literature_dependencies: []
+
+automation:
+  methods:
+    - method: manual
+      tool_setup: >-
+        Neill Clift supplied earlier manuscripts, developed the derivative-chain
+        and path–edge incidence approach, and investigated binary carries with
+        his sstep program. He directed the investigation of two live values
+        and of preserving later computations during a local rewrite.
+    - method: agent
+      framework: "OpenAI Codex"
+      tool_setup: >-
+        Codex and its agents developed interval and fork arguments with Clift,
+        wrote the Lean proofs, combined them into the unrestricted descent,
+        ran checks and prepared the exposition. Agents worked on the two
+        sides of the fork and the preservation of a later suffix. Codex also
+        prepared the Palomar submission.
+      prompting_notes: >-
+        Clift asked how to follow two live values simultaneously and whether
+        every later block survives a rewrite.
+    - method: other
+      framework: "Google Gemini"
+      tool_setup: >-
+        A review supplied by Clift contributed an adjacent-input test, examined
+        a step after a run of doublings and clarified an ordering argument for
+        star chains.
+  notes: >-
+    The manuscript's Acknowledgments document this collaboration. The Gemini
+    review is recorded at
+    https://github.com/NeillClift/open-math-agents/blob/554e0aca60b41334032a737a14f9c8daa82a2a4f/research/knuth-stolarsky/nonstar/gemini-review.md.
+    The cited research record identifies the tools but does not establish all
+    exact model versions or total costs.
+
+fidelity:
+  divergences: >-
+    The Challenge quantifies over all constructions instead of taking a
+    minimum over increasing chains. For a construction ending at n, discard
+    values greater than n, remove duplicates and sort. Every retained value
+    above 1 has two smaller positive parents, so both survive. The resulting
+    increasing chain has at most r additions. Thus the two lower bounds are
+    equivalent. KS.Endpoint.normalize formalizes this reduction. On positive n,
+    Nat.log 2 n is the floor logarithm and Nat.clog 2 of the sum of the base-two
+    digits is the ceiling logarithm of the number of ones. No extra hypothesis
+    or unresolved fidelity gap is known.
+
+review:
+  status: "self-assessed"
+  notes: >-
+    The project records a Lean build and axiom audit of the original theorem
+    and its minimum-length formulation. The Gemini review concerned earlier
+    arguments. The submission does not claim independent human peer review,
+    human verification of every case or endorsement by the authors of the
+    historical sources.
+
+alignment:
+  namespace: "KS"
+  statements:
+    - source: "Left to Solve oeis-a003313 and the lower bound in OEIS A003313"
+      lean: "KS.knuth_stolarsky_lower_bound"
+      module: "Solution"
+      status: "proved"
+      note: >-
+        The comparison exposes the two endpoint equations and the earlier-parent
+        condition separately. The proof applies KS.knuth_stolarsky after
+        assembling these assumptions into KS.Endpoint.SiteChain.
+
+acknowledgements: >-
+  The development uses Lean and Mathlib. The manuscript credits @mattdorman for
+  the problem statement, @gblacher2 for a separate reduction, @KOTATOYADA for
+  the case 1 ≤ n ≤ 31, and @ANaka and @tomduenas for work on a later finite
+  subproblem. These contributions to the Left to Solve investigation are
+  acknowledged separately from the unconditional argument here.

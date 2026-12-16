@@ -1,5 +1,10 @@
-import PhysicalBypass
-import PhysicalCrossingBounds
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import PhysicalBypass
+public import PhysicalCrossingBounds
+
+@[expose] public section
 
 /-! Exactly three live crossing occurrences at the last nonstar gate force
 a single later chronological use of its skipped predecessor. -/

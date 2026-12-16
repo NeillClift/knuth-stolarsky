@@ -1,4 +1,9 @@
-import Propagation
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import Propagation
+
+@[expose] public section
 
 /-!
 # Relaxing a set of missing roots

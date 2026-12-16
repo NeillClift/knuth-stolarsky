@@ -1,5 +1,10 @@
-import MarkedClass
-import MarkedPositive
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import MarkedClass
+public import MarkedPositive
+
+@[expose] public section
 
 /-! The marked interval graph theorem, with induction on the number of
 labels displayed. Unary forks and free children can occur in the subproblems.
@@ -30,7 +35,7 @@ theorem of_positive [Fintype V] [DecidableEq V] (p : V → P × Interval) (r : R
     exact all _ _ rfl (fun _ h => h) nd
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro ys size inc nodup C lo hi
     let g := geo.restrict inc
     have geom (x) (hx : x∈ys) (y) (hy : y∈ys) := rep x (inc hx) y (inc hy)

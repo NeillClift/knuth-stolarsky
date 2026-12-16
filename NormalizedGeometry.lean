@@ -1,4 +1,9 @@
-import NormalizedGraph
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import NormalizedGraph
+
+@[expose] public section
 
 /-! Interval realization of the complete graph of a sequence of physical
 pieces. Each ordinary piece has a separate coordinate line. Its two marked
@@ -37,7 +42,7 @@ def tip : (c : Chain) → Plane c × Interval
   | .init p => ((), point (endPos p))
   | .step _ _ p => (.inr false, point (endPos p))
 
-private def liftOld {c : Chain} (a : Plane c × Interval) : Sum (Plane c) Bool × Interval :=
+def liftOld {c : Chain} (a : Plane c × Interval) : Sum (Plane c) Bool × Interval :=
   (.inl a.1,a.2)
 
 def place : (c : Chain) → Label c → Plane c × Interval

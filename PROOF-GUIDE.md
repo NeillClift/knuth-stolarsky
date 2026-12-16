@@ -51,7 +51,7 @@ lake env lean Audit.lean
 lake env leanchecker --fresh KnuthStolarsky
 ```
 
-The toolchain file selects Lean 4.33.1. The manifest pins Mathlib at `0df444a360eaa60ab8c11dca51a86af692955474`, matching the version used for the problem statement. The first build needs access to the dependencies. The input consists of Lean source, including the stated table of 27 traces against which the program checks its own enumeration. Lean evaluates the finite certificates while checking their proofs. The second command prints the logical axioms used by the named results.
+The toolchain file selects Lean 4.36.0. The manifest pins Mathlib at `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`, matching the Lean version in this submission. The first build needs access to the dependencies. The input consists of Lean source, including the stated table of 27 traces against which the program checks its own enumeration. Lean evaluates the finite certificates while checking their proofs. The second command prints the logical axioms used by the named results.
 
 ## What is proved about addition chains
 

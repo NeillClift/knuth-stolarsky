@@ -1,6 +1,11 @@
-import PhysicalSealedAccess
-import PhysicalRightRoute
-import PhysicalFrontier
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import PhysicalSealedAccess
+public import PhysicalRightRoute
+public import PhysicalFrontier
+
+@[expose] public section
 
 /-! Recover the right-side route of any protected frontier. The two
 uses of the bypass necessarily occur before the older inlet port. The

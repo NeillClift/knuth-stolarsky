@@ -1,5 +1,10 @@
-import NormalizedEndpoint
-import Endpoint
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import NormalizedEndpoint
+public import Endpoint
+
+@[expose] public section
 
 /-! Extract the abstract star piece and both of its live ports from actual
 indexed gates. Only the first gate in a slice may read the older input. -/
@@ -21,15 +26,15 @@ def CanMark (a : Nat → Nat) (start n : Nat) (mark : Bool) : Prop :=
 def back (start n : Nat) (mark b : Bool) :=
   start + (if b && mark then n-1 else n)
 
-private def minorIndex {a s n o} (sl : Slice a s n o) (i : Nat) :=
+def minorIndex {a s n o} (sl : Slice a s n o) (i : Nat) :=
   if h : i<n then Classical.choose (sl i h) else s+i
 
-private theorem chosen {a s n o} (sl : Slice a s n o) {i : Nat} (hi : i<n) :
+theorem chosen {a s n o} (sl : Slice a s n o) {i : Nat} (hi : i<n) :
     minorIndex sl i≤s+i ∧ a (s+(i+1))=a (s+i)+a (minorIndex sl i) ∧
       (s≤minorIndex sl i ∨ (i=0 ∧ minorIndex sl i=o)) := by
-  simpa only [minorIndex, dif_pos hi] using Classical.choose_spec (sl i hi)
+  simpa only [minorIndex, dite_eq_left hi] using Classical.choose_spec (sl i hi)
 
-private def localParent {a s n o} (sl : Slice a s n o) (i : Nat) : Option (Fin (i+1)) :=
+def localParent {a s n o} (sl : Slice a s n o) (i : Nat) : Option (Fin (i+1)) :=
   if h : s≤minorIndex sl i then some ⟨minorIndex sl i-s,by
     by_cases hi : i<n
     · have := (chosen sl hi).1; omega
@@ -61,7 +66,7 @@ theorem physical_read {a s n o} (sl : Slice a s n o) (b : Bool) (valid : CanMark
     (out : Bool) : readPiece (piece sl b valid) (a s) (a o) out = a (back s n b out) := by
   have all (j : Nat) (bound : j≤n) : pathValue (piece sl b valid) (a s) (a o) j=a (s+j) := by
     induction j using Nat.strong_induction_on with
-    | h j ih =>
+    | ind j ih =>
       cases j with
       | zero => simp [pathValue]
       | succ j =>
@@ -69,11 +74,11 @@ theorem physical_read {a s n o} (sl : Slice a s n o) (b : Bool) (valid : CanMark
         rw [pathValue,ih _ (Nat.lt_succ_self _) (by omega), c.2.1]
         change _ + (match localParent sl j with | none => a o | some t => _) = _
         by_cases good : s≤minorIndex sl j
-        · simp only [localParent,dif_pos good,Nat.add_left_cancel_iff]
+        · simp only [localParent,dite_eq_left good,Nat.add_left_cancel_iff]
           have eqn : s+(minorIndex sl j-s)=minorIndex sl j := by omega
           simpa only [eqn] using ih (minorIndex sl j-s) (by omega) (by omega)
         · obtain ⟨_,eq⟩ := c.2.2.resolve_left good
-          have parent : localParent sl j=none := dif_neg good
+          have parent : localParent sl j=none := dite_eq_right good
           rw [parent,eq]
   apply all
   simp [Piece.outputIndex,piece]
@@ -102,7 +107,7 @@ theorem read_fork {a s o} (f : Fork) (fork_ok : ForkAt a s o f) {n}
   obtain ⟨hx,hv⟩ := fork_ok
   funext out
   unfold actualStep
-  simp only [Tape,Bool.false_eq_true,if_false,if_true]
+  simp only [Tape,Bool.false_eq_true,ite_false,ite_true]
   rw [←hx,←hv,physical_read]
   cases out <;> rfl
 

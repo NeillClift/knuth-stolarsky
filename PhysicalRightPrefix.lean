@@ -1,4 +1,9 @@
-import PhysicalRightShape
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import PhysicalRightShape
+
+@[expose] public section
 
 /-! Three-quarter rigidity of a chronological coefficient projection.
 Before the marker, an internal gate must double its full projected value;
@@ -49,7 +54,7 @@ theorem exact_prefix (p : Parents) {r s : Nat} (rs : r≤s)
       have rj' : r≤j := by omega
       have cur := pre_max (r:=r) (s:=j) p (fun t rt tj => chron t rt (by omega))
       have recu : C (j+1)=C (p j false)+C (p j true) := by
-        change paths p r (j+1)=_; rw [paths,if_neg (by omega)]
+        change paths p r (j+1)=_; rw [paths,ite_eq_right (by omega)]
       have xf : (p j false).val≤j := Nat.le_of_lt_succ (p j false).isLt
       have xt : (p j true).val≤j := Nat.le_of_lt_succ (p j true).isLt
       have xf' : C (p j false)≤C j := cur _ xf

@@ -1,5 +1,10 @@
-import AnchorAdmission
-import WeightAdmission
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import AnchorAdmission
+public import WeightAdmission
+
+@[expose] public section
 
 /-! The ordered raw weights of an actual graph satisfy the outer scalar
 search's rank, mass and prefix population tests. -/

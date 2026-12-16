@@ -1,5 +1,10 @@
-import FactorMap
-import Mathlib.Data.Finset.Max
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import FactorMap
+public import Mathlib.Data.Finset.Max
+
+@[expose] public section
 
 /-! The optimizing deletion in the residual-zero reduction, on arbitrary
 finite undirected graphs. An integer objective avoids truncated subtraction. -/

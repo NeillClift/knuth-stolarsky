@@ -1,4 +1,9 @@
-import LayoutRows
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import LayoutRows
+
+@[expose] public section
 
 /-! Exact insertion and evaluation of prerequisites in a relaxed prefix.
 A label can have any number of incoming or outgoing prerequisites. Both sides
@@ -239,7 +244,7 @@ theorem mass_decomposes (g : Graph V A) (pos rs : List V) (e : Nat)
       by_cases c : Compatible g s z <;> simp [a,b,c]
   rw [List.map_congr_left entry]
   by_cases h : relaxed g pos s
-  · simp only [h,if_true]
+  · simp only [h,ite_true]
     rw [sum_filter,sum_filter,const_sum]
     rfl
   · simp [h]

@@ -1,4 +1,9 @@
-import PhysicalRightExceptions
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import PhysicalRightExceptions
+
+@[expose] public section
 
 /-! Move the first use of z one place to the right across the exceptional
 addition. The middle tape value changes. The parent-labelled program,
@@ -24,8 +29,8 @@ theorem absorb {L h i t : Nat} (q : Program L h)
   let a := shiftedValue q.a t
   let p := shiftedParents q.p i t
   have pos (j : Nat) : 0<q.a j := by have z := q.increasing.monotone (Nat.zero_le j); rw [q.start] at z; omega
-  have keep (j : Nat) (ne : j≠t+1) : a j=q.a j := if_neg ne
-  have shift : a (t+1)=2*q.a t := if_pos rfl
+  have keep (j : Nat) (ne : j≠t+1) : a j=q.a j := ite_eq_right ne
+  have shift : a (t+1)=2*q.a t := ite_eq_left rfl
   have sameP (j : Nat) (n₁ : j≠t) (n₂ : j≠t+1) (b : Bool) : p j b=q.p j b := by
     simp [p,shiftedParents,n₁,n₂]
   have at₁ (b : Bool) : (p t b).val=t := by simp [p,shiftedParents]

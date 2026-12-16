@@ -1,4 +1,9 @@
-import PhysicalFrontier
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import PhysicalFrontier
+
+@[expose] public section
 
 /-! Promote one actual fork onto an already certified suffix, including
 the two marked ports of adjacent blocks. All indices refer to the original

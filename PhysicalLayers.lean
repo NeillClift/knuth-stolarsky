@@ -1,5 +1,10 @@
-import PhysicalCrossingBounds
-import Mathlib.Order.Interval.Finset.Nat
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import PhysicalCrossingBounds
+public import Mathlib.Order.Interval.Finset.Nat
+
+@[expose] public section
 
 /-! Decompose a skipped block along its larger-parent edges. The parent
 slots can be given in either order. The base program copies larger parents
@@ -38,18 +43,18 @@ private theorem same_prefix (a : Nat→Nat) (p : Parents) {k r L : Nat} (start :
     ∀ j≤k, base p k r j = a j := by
   intro j
   induction j using Nat.strong_induction_on with
-  | h j ih =>
+  | ind j ih =>
     cases j with
     | zero => intro _; simpa [base] using start.symm
     | succ i =>
       intro h
-      rw [base,if_neg (by omega),gates i (by omega),
+      rw [base,ite_eq_right (by omega),gates i (by omega),
         ih _ (p i false).isLt (by have := (p i false).isLt; omega),
         ih _ (p i true).isLt (by have := (p i true).isLt; omega)]
 
 private theorem base_pos (p : Parents) (k r i : Nat) : 0<base p k r i := by
   induction i using Nat.strong_induction_on with
-  | h i ih =>
+  | ind i ih =>
     cases i with
     | zero => simp [base]
     | succ i =>
@@ -80,12 +85,12 @@ theorem base_large (a : Nat→Nat) (p : Parents) {k r L : Nat} (cut : r<L) (kr :
     ∀ x, k<x → x≤r → a k < 2*base p k r x := by
   intro x
   induction x using Nat.strong_induction_on with
-  | h x ih =>
+  | ind x ih =>
     cases x with
     | zero => omega
     | succ i =>
       intro low hi
-      rw [base,if_pos (by omega)]
+      rw [base,ite_eq_left (by omega)]
       have old := (bounds p i).2
       by_cases first : big p i≤k
       · rw [same_prefix a p start gates (by omega) _ first]
@@ -106,7 +111,7 @@ theorem base_factor (a : Nat→Nat) (p : Parents) {k r L : Nat} (cut : r<L) (kr 
     exact Nat.add_le_add_left (inc.monotone (major ▸ (bounds p r).1)) _
   intro x
   induction x using Nat.strong_induction_on with
-  | h x ih =>
+  | ind x ih =>
     intro within
     by_cases pref : x≤k
     · rw [same_prefix a p start gates (by omega) _ pref]; omega
@@ -115,7 +120,7 @@ theorem base_factor (a : Nat→Nat) (p : Parents) {k r L : Nat} (cut : r<L) (kr 
       have small := inc (show x<r+1 by omega)
       omega
     obtain ⟨i,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : x≠0)
-    rw [base,if_neg (by omega),gates i (by omega)]
+    rw [base,ite_eq_right (by omega),gates i (by omega)]
     have l := ih _ (p i false).isLt (by have := (p i false).isLt; omega)
     have u := ih _ (p i true).isLt (by have := (p i true).isLt; omega)
     omega
@@ -141,7 +146,7 @@ theorem layers_identity (a : Nat→Nat) (p : Parents) {k r L : Nat} (cut : r<L)
     rw [Finset.sum_ite_eq']
   intro x
   induction x using Nat.strong_induction_on with
-  | h x ih =>
+  | ind x ih =>
     intro within
     cases x with
     | zero =>
@@ -155,13 +160,13 @@ theorem layers_identity (a : Nat→Nat) (p : Parents) {k r L : Nat} (cut : r<L)
       change a _=base p k r _+(∑ j∈m, fee j*paths p (j+1) (p i true)) at u
       by_cases erased : k≤i ∧ i<r
       · have member : i∈m := Finset.mem_Ico.mpr erased
-        rw [if_pos erased,if_pos member]
+        rw [ite_eq_left erased,ite_eq_left member]
         have same := same_prefix a p start gates (r:=r) (by omega : k≤L) _ (sides_in_prefix a p cut inc gates major i erased.2)
         have pair := split_pair p i (base p k r)
         rw [same] at pair
         dsimp [fee] at *
         omega
-      · rw [if_neg erased,if_neg (show i∉m from fun h => erased (Finset.mem_Ico.mp h))]
+      · rw [ite_eq_right erased,ite_eq_right (show i∉m from fun h => erased (Finset.mem_Ico.mp h))]
         omega
 
 private def used (k r i : Nat) := i-(min i r-k)
@@ -181,7 +186,7 @@ private theorem base_program (p : Parents) (k r i : Nat) :
       by_cases prev : j≤i
       · exact store j prev
       · have atGate : j=i+1 := by omega
-        rw [atGate,base,if_pos er]
+        rw [atGate,base,ite_eq_left er]
         exact store _ (bounds p i).2
     · have eq : used k r (i+1)=used k r i+1 := by dsimp [used]; omega
       rw [eq]
@@ -194,7 +199,7 @@ private theorem base_program (p : Parents) (k r i : Nat) :
       · obtain ⟨z,hz,id⟩ := store j prev
         exact ⟨z,by omega,(agree z hz).trans id⟩
       · have atGate : j=i+1 := by omega
-        exact ⟨_,le_rfl,by rw [atGate,base,if_neg er,out,ex,ey]⟩
+        exact ⟨_,le_rfl,by rw [atGate,base,ite_eq_right er,out,ex,ey]⟩
 
 theorem base_construct (p : Parents) {k r L : Nat} (cut : r≤L) :
     ∃ d≤L-(r-k), ∃ u, KS.Endpoint.SiteChain (base p k r L) d u := by
@@ -243,7 +248,7 @@ private theorem compare_actual (a : Nat→Nat) (p : Parents) {k r L s : Nat}
     (major : big p r=k) (i : Nat) (within : i≤L) :
     a i ≤ (2*a k)*2^(tally (stalled p r s) i) * max 1 (paths p s i) := by
   induction i using Nat.strong_induction_on with
-  | h i ih =>
+  | ind i ih =>
     have head : a (r+1) ≤ 2*a k := by
       rw [gates r cut,←split_pair p r a,major]
       have z := inc.monotone (major ▸ (bounds p r).1); omega
@@ -274,21 +279,21 @@ private theorem compare_actual (a : Nat→Nat) (p : Parents) {k r L s : Nat}
         omega
       have st : stalled p r (j+1) j=true := by simp [stalled,nx,show r<j by omega]
       simp only [zx,zy,Nat.max_eq_left (Nat.zero_le _),Nat.mul_one] at hx hy
-      rw [gates j (by omega),tally,if_pos st,Nat.pow_succ]
+      rw [gates j (by omega),tally,ite_eq_left st,Nat.pow_succ]
       have same : paths p (j+1) (j+1)=1 := by simp [paths]
       rw [same,Nat.max_self,Nat.mul_one,←Nat.mul_assoc]
       change a x+a y≤M*2
       omega
-    have eq : paths p s (j+1)=paths p s x+paths p s y := by rw [paths,if_neg born]
+    have eq : paths p s (j+1)=paths p s x+paths p s y := by rw [paths,ite_eq_right born]
     rw [gates j (by omega),eq,tally]
     by_cases act : active p s j=true
     · have h : 0<paths p s x ∧ 0<paths p s y := of_decide_eq_true act
       simp only [Nat.max_eq_right h.1,Nat.max_eq_right h.2] at hx hy
       have st : stalled p r s j=false := by simp [stalled,act]
-      simp only [st,Bool.false_eq_true,if_false,Nat.add_zero,Nat.max_eq_right (by omega : 1≤paths p s x+paths p s y),Nat.mul_add]
+      simp only [st,Bool.false_eq_true,ite_false,Nat.add_zero,Nat.max_eq_right (by omega : 1≤paths p s x+paths p s y),Nat.mul_add]
       exact Nat.add_le_add hx hy
     · have st : stalled p r s j=true := by simp [stalled,show r<j by omega,Bool.eq_false_iff.mpr act]
-      rw [if_pos st,Nat.pow_succ,←Nat.mul_assoc]
+      rw [ite_eq_left st,Nat.pow_succ,←Nat.mul_assoc]
       change a x+a y ≤ (M*2)*max 1 (paths p s x+paths p s y)
       have left := Nat.mul_le_mul_left M (max_le_max_left 1 (Nat.le_add_right (paths p s x) (paths p s y)))
       have right := Nat.mul_le_mul_left M (max_le_max_left 1 (Nat.le_add_left (paths p s y) (paths p s x)))
@@ -413,14 +418,14 @@ theorem local_factor (a : Nat→Nat) (p : Parents) {k r L : Nat}
     ∀ j≤L, a j ≤ 2*base p k r j := by
   intro j
   induction j using Nat.strong_induction_on with
-  | h j ih =>
+  | ind j ih =>
     intro jL
     by_cases old : j≤k
     · rw [same_prefix a p start gates (by omega) _ old]; omega
     by_cases inside : j≤r
     · exact within _ (by omega) inside
     obtain ⟨i,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : j≠0)
-    rw [base,if_neg (by omega),gates i (by omega)]
+    rw [base,ite_eq_right (by omega),gates i (by omega)]
     have x := ih _ (p i false).isLt (by have := (p i false).isLt; omega)
     have y := ih _ (p i true).isLt (by have := (p i true).isLt; omega)
     omega
@@ -438,9 +443,9 @@ theorem skip_two (a : Nat→Nat) (p : Parents) {k L : Nat} (cut : k+2<L)
     have h := inc.monotone (bounds p i).1
     omega
   have base₁ : base p k (k+2) (k+1)=a (big p k) := by
-    rw [base,if_pos (by omega),same_prefix a p chain.1 gates (by omega) _ (bounds p k).2]
+    rw [base,ite_eq_left (by omega),same_prefix a p chain.1 gates (by omega) _ (bounds p k).2]
   have base₂ : base p k (k+2) (k+2)=base p k (k+2) (big p (k+1)) := by
-    rw [base,if_pos (by omega)]
+    rw [base,ite_eq_left (by omega)]
   apply collapse_bound a p (e:=1) cut (by omega) chain short inc gates major _ (by simp)
   apply local_factor a p cut (by omega) chain.1 gates _ L le_rfl
   intro j low hi
@@ -474,18 +479,18 @@ theorem seed_le {p : Parents} {h t i L : Nat} (ht : h≤t) (ti : t≤L) (il : i�
       intro hz zl
       by_cases e : h=z+1
       · simp [paths,e]
-      rw [paths,if_neg e]
+      rw [paths,ite_eq_right e]
       have pz := ih (by omega) (by omega)
       rcases star z (by omega) (by omega) with f|f <;> rw [f] <;> omega
   induction i using Nat.strong_induction_on with
-  | h i ih =>
+  | ind i ih =>
     by_cases small : i<t
     · simp [paths_before _ _ _ small]
     by_cases same : i=t
     · subst i; have z := unit t ht ti
       cases t <;> simpa [paths] using z
     obtain ⟨j,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : i≠0)
-    rw [paths,if_neg (by omega : t≠j+1),paths,if_neg (by omega : h≠j+1)]
+    rw [paths,ite_eq_right (by omega : t≠j+1),paths,ite_eq_right (by omega : h≠j+1)]
     exact Nat.add_le_add (ih _ (p j false).isLt (by have := (p j false).isLt; omega))
       (ih _ (p j true).isLt (by have := (p j true).isLt; omega))
 
@@ -525,7 +530,7 @@ theorem four_factor_of_dominance (a : Nat→Nat) (p : Parents) {k r L : Nat} (cu
   change a L = ∑ e∈S,A e at AA
   have BB := cut_equation_from p (base p k r) L (r+1) (by
     intro i hi end_
-    rw [base,if_neg (by omega)]) (by omega) (by omega)
+    rw [base,ite_eq_right (by omega)]) (by omega) (by omega)
   change base p k r L = ∑ e∈S,B e at BB
   have orig : A (r,false)+A (r,true) = H := by
     dsimp [A,H,C,source]; rw [←Nat.mul_add,gates r cut]
@@ -571,7 +576,7 @@ theorem four_factor (a : Nat→Nat) (p : Parents) {k r L : Nat} (cut : r<L) (kr 
         intro hi end_
         by_cases same : r=i
         · simp [paths,same]
-        rw [paths,if_neg (by omega : r+1≠i+1)]
+        rw [paths,ite_eq_right (by omega : r+1≠i+1)]
         have prev := ih (by omega) (by omega)
         rcases star i (by omega) (by omega) with h|h <;> rw [h] <;> omega
     exact nondecr L (by omega) le_rfl

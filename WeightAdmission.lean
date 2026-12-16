@@ -1,5 +1,10 @@
-import HeavyRanks
-import GradeCounts
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import HeavyRanks
+public import GradeCounts
+
+@[expose] public section
 
 /-! A lower bound on the target mass prevents the two raw-product cuts from
 losing a valid light word. All products retain their dyadic denominators. -/
@@ -140,7 +145,7 @@ private theorem visit {r c m : Nat} (mem : (r,c) ∈ bins) (t : Trace)
       rw [choice]
       have et : enoughOnes ((m*(num pre*(pow2 w+1))) <<< (2*(pre.length+1))) r (pre.length+1) c = true := by
         simpa only [num,List.map_append,List.prod_append,List.map_cons,List.map_nil,List.prod_cons,List.prod_nil,Nat.mul_one,pow2,Nat.one_shiftLeft] using test
-      rw [if_pos et]
+      rw [ite_eq_left et]
       simpa only [List.length_append,List.length_cons,List.length_nil,Nat.zero_add,
         List.reverse_append,List.reverse_cons,List.reverse_nil,List.nil_append,List.cons_append,
         List.sum_append,List.sum_cons,List.sum_nil,Nat.add_zero,List.map_append,List.prod_append,num,

@@ -1,4 +1,9 @@
-import MarkedMinimal
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import MarkedMinimal
+
+@[expose] public section
 
 /-! Hereditary hypotheses on the nonordinary ports of a weighted graph.
 They refer only to the displayed labels. Removing the second child of a

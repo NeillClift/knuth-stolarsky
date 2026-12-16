@@ -1,5 +1,10 @@
-import Simplicial
-import LayoutMass
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import Simplicial
+public import LayoutMass
+
+@[expose] public section
 
 /-! Deletion and link powers are evaluated on a common dyadic grid. The
 link is the actual induced list obtained by deleting every neighbour of the

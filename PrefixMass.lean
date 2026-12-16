@@ -1,4 +1,9 @@
-import DeletionLinks
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import DeletionLinks
+
+@[expose] public section
 
 /-!
 # One-position mass estimate from actual relaxed selections
@@ -125,7 +130,7 @@ private theorem one_row (g : Graph V A) (B : Nat) (v : V) {s av : List V}
   have right : term g B (v::av) (v::s) * 2^w ≤ term g B av s := by
     unfold term
     by_cases h : relaxed g (v::av) (v::s)
-    · simp only [h, project_keep g new_ h, if_true]
+    · simp only [h, project_keep g new_ h, ite_true]
       exact lower_units fit (cost_increase g v sub)
     · simp [h]
   have a := Nat.mul_le_mul_right (2^w) left
@@ -219,7 +224,7 @@ private theorem scaled_branch (g : Graph V A) {B sh : Nat} {av s av' s' : List V
     term g B av' s' * 2^sh ≤ term g B av s := by
   unfold term
   by_cases h : relaxed g av' s'
-  · simp only [h, pr h, if_true]
+  · simp only [h, pr h, ite_true]
     exact lower_units fit paid
   · simp [h]
 

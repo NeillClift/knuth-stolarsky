@@ -1,5 +1,10 @@
-import MarkedVerdicts
-import MarkedLayoutStep
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import MarkedVerdicts
+public import MarkedLayoutStep
+
+@[expose] public section
 
 /-! A terminal estimate with a single prerequisite. Each selected position
 pays its raw weight and the anchors first seen at that position in the full
@@ -10,22 +15,22 @@ open KS.PrefixMass KS.AnchorAdmission KS.Marked KS.LayoutMass
 noncomputable section
 open Classical
 
-private def patterns : Nat → List (List Bool)
+def patterns : Nat → List (List Bool)
   | 0 => [[]]
   | n+1 => (patterns n).map (false::·) ++ (patterns n).map (true::·)
 
-private def pick {X : Type} : List Bool → List X → List X
+def pick {X : Type} : List Bool → List X → List X
   | b::bs, x::xs => if b then x::pick bs xs else pick bs xs
   | _,_ => []
 
-private def flag (bs : List Bool) (i : Nat) := bs[i]?.getD false
-private def combined (w : Nat × Nat) := w.1+w.2
-private def exponent (w : List (Nat×Nat)) := (w.map combined).sum
-private def capRow (t : Trace) (p : Role) (bs : List Bool) :=
+def flag (bs : List Bool) (i : Nat) := bs[i]?.getD false
+def combined (w : Nat × Nat) := w.1+w.2
+def exponent (w : List (Nat×Nat)) := (w.map combined).sum
+def capRow (t : Trace) (p : Role) (bs : List Bool) :=
   if flag bs p.first && !flag bs p.root then 0
   else 2^(exponent t.light-exponent (pick bs t.light))
 
-private def cap (t : Trace) (p : Role) := ((patterns t.light.length).map (capRow t p)).sum
+def cap (t : Trace) (p : Role) := ((patterns t.light.length).map (capRow t p)).sum
 
 private theorem rows_checked : traces.all (fun t => (roles t).all (fun p =>
     !heavyChild t p || decide (KS.Layouts.packing t.residual * cap t p <

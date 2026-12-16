@@ -21,7 +21,8 @@ jobs:
       - name: Fetch the Mathlib imports used in the proof
         shell: bash
         run: |
-          mapfile -t imports < <(awk '$1 == "import" && $2 ~ /^Mathlib[.]/ {print $2}' *.lean | sort -u)
+          mapfile -t imports < <(awk '/^(public )?import Mathlib[.]/ {print $NF}' *.lean | sort -u)
+          test "${#imports[@]}" -gt 0
           lake exe cache get "${imports[@]}"
       - name: Build the proof
         run: lake build
@@ -29,6 +30,6 @@ jobs:
         shell: bash
         run: |
           lake env lean Audit.lean | tee "$RUNNER_TEMP/ks-axioms.txt"
-          for theorem in KS.knuth_stolarsky KS.optimal_population; do
+          for theorem in KS.knuth_stolarsky KS.optimal_population KS.knuth_stolarsky_lower_bound; do
             grep -Fx "'$theorem' depends on axioms: [propext, Classical.choice, Quot.sound]" "$RUNNER_TEMP/ks-axioms.txt"
           done

@@ -1,5 +1,10 @@
-import PhysicalFive
-import PhysicalAttach
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import PhysicalFive
+public import PhysicalAttach
+
+@[expose] public section
 
 /-! Five-occurrence cuts with a sealed suffix. The chronological gates
 need only extend through the last use of an old-side operand. -/

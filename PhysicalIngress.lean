@@ -1,4 +1,9 @@
-import PhysicalInlet
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import PhysicalInlet
+
+@[expose] public section
 
 /-! The first gate of the forced growth run uses its predecessor. This is
 a physical statement, including prefixes containing earlier nonstar gates. -/
@@ -162,7 +167,7 @@ theorem spine {L h i j w : Nat} {q : Program L h} (m : Ranked q i)
   have go : ∀ n r, j-r=n → w<r → r<j → big q.p r=r ∧ side q.p r≤w := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro r dist wr rj
       obtain ⟨s,sL,b,ex⟩ := has_read q.a q.p q.start q.gate m.1.shorter q.bad r (by omega) (by omega)
       have readBound := (q.p s b).isLt

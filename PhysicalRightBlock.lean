@@ -1,4 +1,9 @@
-import PhysicalRightExceptions
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import PhysicalRightExceptions
+
+@[expose] public section
 
 /-! Compose the entire right side into a physically justified normalized
 fork. An optional interior jump adds one to the first doubling run and

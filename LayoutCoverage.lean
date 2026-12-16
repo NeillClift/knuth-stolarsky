@@ -1,4 +1,9 @@
-import Layouts
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import Layouts
+
+@[expose] public section
 
 /-! Soundness of branching in the finite layout checker. The chosen anchor
 incidences and positive conflicts may depend on all preceding choices. -/

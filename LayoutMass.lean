@@ -1,5 +1,10 @@
-import LayoutTerms
-import Grades
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import LayoutTerms
+public import Grades
+
+@[expose] public section
 
 /-! Exact ordinary-graph numerators in the residual-row representation.
 Rows are counted with multiplicity: distinct residual selections may induce
@@ -82,7 +87,7 @@ theorem mass_decomposes (g : Graph V A) (pos rs : List V) (e : Nat)
       by_cases c : Compatible g s z <;> simp [a,b,c]
   rw [List.map_congr_left entry]
   by_cases h : Independent g s
-  · simp only [h,if_true]
+  · simp only [h,ite_true]
     rw [guided, guided, const_sum]
     rfl
   · simp [h,const_sum]

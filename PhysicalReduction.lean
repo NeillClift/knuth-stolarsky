@@ -1,6 +1,11 @@
-import StarInterval
-import Crossings
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import StarInterval
+public import Crossings
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+
+@[expose] public section
 
 /-!
 # Expanding side computations along a path of an addition chain
@@ -38,7 +43,7 @@ private theorem leaves_spec (left right : Parent) (take : Nat → Bool) (i : Nat
     leaves left right take i ≠ [] ∧
     ∀ j ∈ leaves left right take i, j ≤ i ∧ selected take j = true := by
   induction i using Nat.strong_induction_on with
-  | h i ih =>
+  | ind i ih =>
     cases i with
     | zero => simp [leaves, selected]
     | succ i =>
@@ -60,7 +65,7 @@ private theorem leaves_sum (left right : Parent) (take : Nat → Bool) (a : Nat 
     (gates : ∀ i < L, a (i+1) = a (left i) + a (right i)) (i : Nat) (hi : i ≤ L) :
     ((leaves left right take i).map a).sum = a i := by
   induction i using Nat.strong_induction_on with
-  | h i ih =>
+  | ind i ih =>
     cases i with
     | zero => simp [leaves]
     | succ i =>
@@ -84,8 +89,8 @@ private theorem append_terms (xs : List Nat) (a c : Nat → Nat) (k : Nat)
   | cons j xs ih =>
     obtain ⟨t,ht,et⟩ := known j (by simp)
     let u (i : Nat) := if i ≤ k then c i else c k + a j
-    have old (i : Nat) (hi : i ≤ k) : u i = c i := if_pos hi
-    have en : u (k+1) = c k + a j := if_neg (by omega)
+    have old (i : Nat) (hi : i ≤ k) : u i = c i := ite_eq_left hi
+    have en : u (k+1) = c k + a j := ite_eq_right (by omega)
     have su : Star u (k+1) := by
       refine ⟨(old 0 (by omega)).trans sc.1, ?_⟩
       intro i hi

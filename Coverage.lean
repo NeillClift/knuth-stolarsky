@@ -1,6 +1,11 @@
-import TraceAdmission
-import ProperCuts
-import AbsorbedMass
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import TraceAdmission
+public import ProperCuts
+public import AbsorbedMass
+
+@[expose] public section
 
 /-! Admission of the original weighted interval graph to the verified table.
 All binade and minimality assumptions below concern its pre-absorption masses. -/

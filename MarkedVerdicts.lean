@@ -1,5 +1,10 @@
-import LayoutVerdict
-import Mathlib.Tactic.NormNum
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import LayoutVerdict
+public import Mathlib.Tactic.NormNum
+
+@[expose] public section
 
 /-! Graph-mass verdicts for the four active-role cases. All numerators use
 the actual relaxed prerequisite relation at the prefix being tested. -/

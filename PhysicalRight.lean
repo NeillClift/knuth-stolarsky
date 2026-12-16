@@ -1,4 +1,9 @@
-import PhysicalCrossingBounds
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import PhysicalCrossingBounds
+
+@[expose] public section
 
 /-! Two projected path counts at the last use of a bypass. A return adds
 at most the largest pre-cut full coefficient to an already positive
@@ -27,7 +32,7 @@ theorem return_ratio (p : Parents) {r s L B k : Nat} (rs : r≤s) (sL : s≤L)
   have mono : Monotone a := tally_le _
   have all (j : Nat) : s≤j → j≤L → k*paths p r j ≤ (k+a j)*B*paths p s j := by
     induction j using Nat.strong_induction_on with
-    | h j ih =>
+    | ind j ih =>
       intro sj jl
       by_cases eq : j=s
       · subst j
@@ -40,8 +45,8 @@ theorem return_ratio (p : Parents) {r s L B k : Nat} (rs : r≤s) (sL : s≤L)
         let y := (p i true).val
         have xi : x<i+1 := (p i false).isLt
         have yi : y<i+1 := (p i true).isLt
-        have full : paths p r (i+1)=paths p r x + paths p r y := by rw [paths,if_neg (by omega)]
-        have marker : paths p s (i+1)=paths p s x + paths p s y := by rw [paths,if_neg (by omega)]
+        have full : paths p r (i+1)=paths p r x + paths p r y := by rw [paths,ite_eq_right (by omega)]
+        have marker : paths p s (i+1)=paths p s x + paths p s y := by rw [paths,ite_eq_right (by omega)]
         have old (l : Nat) (low : s≤l) (li : l<i+1) :
             k*paths p r l ≤ (k+a i)*B*paths p s l := by
           exact (ih l li low (by omega)).trans
@@ -84,7 +89,7 @@ theorem return_denominators (p : Parents) {s L : Nat}
        (returns p s s≠true → s<j → 2≤paths p s j) := by
   intro j
   induction j using Nat.strong_induction_on with
-  | h j ih =>
+  | ind j ih =>
     intro sj jl
     by_cases eq : j=s
     · subst j; simp [self_paths]
@@ -93,7 +98,7 @@ theorem return_denominators (p : Parents) {s L : Nat}
     | succ i =>
       have si : s≤i := by omega
       have recur : paths p s (i+1)=paths p s (p i false)+paths p s (p i true) := by
-        rw [paths,if_neg (by omega)]
+        rw [paths,ite_eq_right (by omega)]
       have get (b : Bool) (h : s≤(p i b).val) :=
         ih (p i b).val (p i b).isLt h (Nat.le_trans (p i b).isLt.le jl)
       have one : 1≤paths p s (i+1) := by

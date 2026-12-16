@@ -1,5 +1,10 @@
-import Roles
-import Propagation
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import Roles
+public import Propagation
+
+@[expose] public section
 
 /-!
 # Residual independent sets as rows of blocked positive positions

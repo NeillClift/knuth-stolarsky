@@ -1,4 +1,9 @@
-import PhysicalCrossingBounds
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import PhysicalCrossingBounds
+
+@[expose] public section
 
 /-!
 # The six-crossing cut
@@ -49,7 +54,7 @@ theorem grouped_length (a : Nat → Nat) (p : Parents) {i L : Nat}
     ∃ k ≤ i+tally (active p (i+1)) L, ∃ u,
        KS.Endpoint.SiteChain (a (i+1)*paths p (i+1) L) k u := by
   let w (j : Nat) := if j<i then a j else 2^(j-i)*a (i+1)
-  have old (j : Nat) (h : j<i) : w j=a j := if_pos h
+  have old (j : Nat) (h : j<i) : w j=a j := ite_eq_left h
   have wi : w i = a (i+1) := by simp [w]
   have zero : 0<i := by omega
   have hw : KS.Endpoint.SiteChain (w L) L w := by
@@ -63,7 +68,7 @@ theorem grouped_length (a : Nat → Nat) (p : Parents) {i L : Nat}
         exact ⟨_,skip.1,_,skip.2,by rw [wi,old _ skip.1,old _ skip.2,sums i hi]⟩
       · refine ⟨j-1,by omega,j-1,by omega,?_⟩
         have h : j-i=(j-1-i)+1 := by omega
-        simp only [w,if_neg lt,if_neg (show ¬j-1<i by omega),h,pow_succ]
+        simp only [w,ite_eq_right lt,ite_eq_right (show ¬j-1<i by omega),h,pow_succ]
         rw [Nat.mul_right_comm]; omega
   simpa only [wi] using term_construction w p hw hi.le (Nat.zero_lt_succ i) alive
 
@@ -148,7 +153,7 @@ theorem six_or_full (a : Nat → Nat) (p : Parents) {i L : Nat}
     -- Each inner gate has no old slot and each of the four remaining
     -- occurrences uses a different later gate by the inlet condition.
     have charge := crossing_charge p (Nat.zero_lt_succ i) route
-    rw [if_pos (show i+1 ≤ L from cut)] at charge
+    rw [ite_eq_left (show i+1 ≤ L from cut)] at charge
     change (allCross p (i+1) L).length + tally (inner p (i+1)) L + min i L ≤ L+1 at charge
     rw [min_eq_left cut.le] at charge
     have subSet : S ⊆ (allCross p (i+1) L).toFinset := by

@@ -1,4 +1,9 @@
-import Grades
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import Grades
+
+@[expose] public section
 
 /-! # Necessary low-grade counts prior to containment absorption
 
@@ -27,7 +32,7 @@ private theorem one_factor {w d j : Nat} (positive : 0 < j)
   · have exp : d+w+1 ≤ j+2 := by omega
     have pos : 0 < 2^w := Nat.two_pow_pos _
     have mul := Nat.mul_le_mul_left (2^d) (show 2^w+1 ≤ 2^w*2 by omega)
-    simp only [gradeFactor,one,if_false]
+    simp only [gradeFactor,one,ite_false]
     exact Nat.le_trans mul (by simpa [Nat.pow_add,Nat.mul_assoc] using
       (Nat.pow_le_pow_right (n:=2) (by decide) exp))
 
@@ -193,6 +198,6 @@ theorem executable_grade_test (g : Graph V A) (u rs : List V) {H C : Nat}
   · have pos : 0 < (j+2)*n := Nat.mul_pos (by omega) hn
     have logeq := KS.Scalar.log2ShiftAddOne H ((j+2)*n) hp pos
     rw [Nat.shiftLeft_eq] at logeq
-    simpa only [gradeFactor,one,if_false,←Nat.pow_mul,logeq,Nat.shiftLeft_eq] using h
+    simpa only [gradeFactor,one,ite_false,←Nat.pow_mul,logeq,Nat.shiftLeft_eq] using h
 end
 end KS.GradeCounts

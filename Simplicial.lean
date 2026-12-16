@@ -1,4 +1,9 @@
-import GradeCounts
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import GradeCounts
+
+@[expose] public section
 
 /-! Deleting a simplicial zero in an ordinary weighted graph exactly halves
 its dyadic independence mass. In a nonempty interval graph a vertex attaining
@@ -139,10 +144,10 @@ theorem deletion_halves (r : Rules V) (w : V → Nat) (z : V) (vs : List V) {B :
         have dg := degree_one r z s (sub.nodup (List.nodup_cons.mp nd).2) single there
         have fit := Nat.lt_of_le_of_lt (cost_mono g sub) fits
         have scale : B-cost g s = B-(cost g s+1)+1 := by omega
-        simp only [ok,none,and_false,if_true,if_false,Nat.add_zero,ww,dg,units]
+        simp only [ok,none,and_false,ite_true,ite_false,Nat.add_zero,ww,dg,units]
         rw [scale,Nat.pow_succ,Nat.mul_comm]
       · have clear : ∀ x∈s, ¬r.conflict z x := fun x hx near => there ⟨x,hx,near⟩
-        rw [if_pos ok,if_pos ⟨ok,clear⟩,if_pos ok,cw,ww,degree_zero r z s clear,Nat.add_zero,Nat.two_mul]
+        rw [ite_eq_left ok,ite_eq_left ⟨ok,clear⟩,ite_eq_left ok,cw,ww,degree_zero r z s clear,Nat.add_zero,Nat.two_mul]
     · simp [ok]
   unfold mass
   simp only [choices,List.map_append,List.sum_append,List.map_map,Function.comp_def]
@@ -201,7 +206,7 @@ theorem empty_unit (r : Rules V) (w : V → Nat) (vs : List V) (B : Nat) :
     | cons v vs ih => exact List.mem_append_left _ ih
   have valid : relaxed (ordinary r w) vs [] := by simp [relaxed]
   have cell : term (ordinary r w) B vs []=2^B := by
-    rw [term,if_pos valid]; simp [cost,ordinary,number,units]
+    rw [term,ite_eq_left valid]; simp [cost,ordinary,number,units]
   have le (ls : List Nat) {n : Nat} (hn : n∈ls) : n ≤ ls.sum := by
     induction ls with
     | nil => simp at hn

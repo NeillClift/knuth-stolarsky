@@ -1,5 +1,10 @@
-import Coverage
-import LayoutExclusion
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import Coverage
+public import LayoutExclusion
+
+@[expose] public section
 
 /-! The actual ordinary graph before absorption satisfies its population
 inequality provided its proper positive subfamilies are below the full binade. -/

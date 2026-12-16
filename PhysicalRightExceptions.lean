@@ -1,4 +1,9 @@
-import PhysicalRightAdjacent
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import PhysicalRightAdjacent
+
+@[expose] public section
 
 /-! Exclude the single interior jump with no following doubling, and
 exclude the single entrance doubling when there is no interior jump. -/

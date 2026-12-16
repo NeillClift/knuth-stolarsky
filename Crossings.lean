@@ -1,5 +1,10 @@
-import Endpoint
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import Endpoint
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+
+@[expose] public section
 
 /-!
 # Crossing occurrences in a physical, parent-labelled addition chain
@@ -35,7 +40,7 @@ decreasing_by all_goals exact (p _ _).isLt
 theorem frontier_crosses (p : Parents) (r i : Nat) {e : Edge}
     (h : e ∈ frontier p r i) : crossing p r e ∧ e.1+1 ≤ i := by
   induction i using Nat.strong_induction_on with
-  | h i ih =>
+  | ind i ih =>
     cases i with
     | zero => simp [frontier] at h
     | succ i =>
@@ -65,11 +70,11 @@ theorem frontier_value (p : Parents) (v : Nat → Nat) (L : Nat)
     (positive : 0 < r) (i : Nat) (above : r ≤ i) (upto : i ≤ L) :
     mass p v (frontier p r i) = v i := by
   induction i using Nat.strong_induction_on with
-  | h i ih =>
+  | ind i ih =>
     cases i with
     | zero => omega
     | succ i =>
-      rw [frontier, if_neg (by omega)]
+      rw [frontier, ite_eq_right (by omega)]
       have branch (b : Bool) :
           mass p v (if (p i b).val < r then [(i,b)] else frontier p r (p i b).val) = v (p i b) := by
         split
@@ -90,11 +95,11 @@ decreasing_by all_goals exact (p _ _).isLt
 
 theorem paths_before (p : Parents) (j i : Nat) (before : i < j) : paths p j i = 0 := by
   induction i using Nat.strong_induction_on with
-  | h i ih =>
+  | ind i ih =>
     cases i with
     | zero => simp [paths, show j ≠ 0 by omega]
     | succ i =>
-      rw [paths, if_neg (by omega)]
+      rw [paths, ite_eq_right (by omega)]
       have a := (p i false).isLt
       have b := (p i true).isLt
       rw [ih _ a (by omega), ih _ b (by omega)]
@@ -105,7 +110,7 @@ coefficient `C`, including when their sources coincide. -/
 theorem occurrence_count (p : Parents) (r : Nat) (e : Edge) (he : crossing p r e)
     (i : Nat) : (frontier p r i).count e = paths p (e.1+1) i := by
   induction i using Nat.strong_induction_on with
-  | h i ih =>
+  | ind i ih =>
     cases i with
     | zero => simp [frontier,paths]
     | succ i =>
@@ -133,7 +138,7 @@ theorem occurrence_count (p : Parents) (r : Nat) (e : Edge) (he : crossing p r e
               have neq : (i,b) ≠ e := fun h => headEq (congrArg Prod.fst h.symm)
               simp [neq]
             · exact ih _ (p i b).isLt
-          rw [List.count_append,branch,branch,paths,if_neg (by omega)]
+          rw [List.count_append,branch,branch,paths,ite_eq_right (by omega)]
 
 /-- If a prefix is changed, agreement at all prefix operands actually
 read by a path to the endpoint suffices for preservation. Neither the
@@ -211,7 +216,7 @@ theorem remove_unread_bypass {n L : Nat} {v : Nat → Nat} (hc : Endpoint.SiteCh
   use fun i => v (old i)
   have start : old 0 = 0 := by simp [old]
   have finish : old (L-(r-k)) = L := by
-    simp only [old, if_neg (show ¬L-(r-k) ≤ k by omega)]
+    simp only [old, ite_eq_right (show ¬L-(r-k) ≤ k by omega)]
     omega
   refine ⟨⟨by simpa only [start] using hc.1, by simpa only [finish] using hc.2.1, ?_⟩, by omega⟩
   intro i hi hu
@@ -223,16 +228,16 @@ theorem remove_unread_bypass {n L : Nat} {v : Nat → Nat} (hc : Endpoint.SiteCh
   have lift (b : Bool) : ∃ j < i, old j = (p t b).val := by
     have less := (p t b).isLt
     by_cases earlier : i ≤ k
-    · have oi : old i = i := if_pos earlier
+    · have oi : old i = i := ite_eq_left earlier
       refine ⟨(p t b).val, by omega, ?_⟩
-      exact if_pos (by omega)
-    · have oi : old i = i+(r-k) := if_neg earlier
+      exact ite_eq_left (by omega)
+    · have oi : old i = i+(r-k) := ite_eq_right earlier
       by_cases eq : t = r
       · have a : (p t b).val ≤ k := eq ▸ inlet b
-        exact ⟨(p t b).val, by omega, if_pos a⟩
+        exact ⟨(p t b).val, by omega, ite_eq_left a⟩
       · have past := closed t (by omega) htl b
         refine ⟨(p t b).val-(r-k), by omega, ?_⟩
-        simp only [old, if_neg (show ¬ (p t b).val-(r-k) ≤ k by omega)]
+        simp only [old, ite_eq_right (show ¬ (p t b).val-(r-k) ≤ k by omega)]
         omega
   obtain ⟨j,hj,ej⟩ := lift false
   obtain ⟨l,hl,el⟩ := lift true

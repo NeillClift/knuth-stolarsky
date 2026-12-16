@@ -1,5 +1,10 @@
-import PhysicalSix
-import PhysicalObstruction
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import PhysicalSix
+public import PhysicalObstruction
+
+@[expose] public section
 
 /-!
 # Removing a zero-missed later use of the skipped predecessor
@@ -82,7 +87,7 @@ theorem surplus_keeps (a : Nat → Nat) (p : Parents) {L i t : Nat} (b : Bool)
     cases d <;> omega
   obtain ⟨h,old,base,budget,len,known⟩ := prefix_built a p L start inc gates i (by omega)
   have hstep : holes p i + 1=holes p (i+1) := by
-    rw [holes,if_neg (show ¬((p i false).val=i ∨ (p i true).val=i) by omega)]
+    rw [holes,ite_eq_right (show ¬((p i false).val=i ∨ (p i true).val=i) by omega)]
   have hm : Monotone (holes p) :=
     monotone_nat_of_le_succ (fun j => by simp only [holes]; omega)
   have better : h<holes p L := by have := hm (show i+1 ≤ L by omega); omega

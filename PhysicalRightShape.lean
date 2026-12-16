@@ -1,5 +1,10 @@
-import PhysicalRight
-import PhysicalFour
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import PhysicalRight
+public import PhysicalFour
+
+@[expose] public section
 
 /-! Specialize the two-replay comparison to the actual ordered injections
 of a minimal four-crossing witness. Only the strict binade test is left
@@ -61,7 +66,7 @@ theorem pre_max (p : Parents) {r s : Nat}
       · rw [paths_before p r i early]; omega
       · have si : r≤i := by omega
         have eq : paths p r (i+1)=paths p r (p i false)+paths p r (p i true) := by
-          rw [paths,if_neg (by omega)]
+          rw [paths,ite_eq_right (by omega)]
         rw [eq]
         rcases chron i si (by omega) with a|b
         · rw [a]; omega

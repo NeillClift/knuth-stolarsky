@@ -1,4 +1,9 @@
-import OrdinaryInterval
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import OrdinaryInterval
+
+@[expose] public section
 
 /-! Exact restriction of a weighted selection sum after fixing a root.
 All masses are evaluated on the same binary grid. -/
@@ -72,7 +77,7 @@ theorem root_split (r : Rules V) (w : V → Nat) (v : V) (xs : List V) {B : Nat}
         · by_cases req : r.requires j v
           · exact False.elim (root.childrenAreLeaves j (by simp [hj]) req i (by simp [inc hi]) h)
           · exact z.2 i hi j (List.mem_filter.mpr ⟨hj,by simpa using req⟩) h
-      simp only [term,iff,ok,if_true]
+      simp only [term,iff,ok,ite_true]
     · have bad : ¬relaxed g (v::xs) s := by
         intro z
         apply ok
@@ -265,7 +270,7 @@ private theorem selected_block (r : Rules V) (w : V → Nat) (f xs : List V) {B 
               exact z.2 i si j (List.mem_filter.mpr ⟨outside,
                 decide_eq_true <| parentClear i (inc si) j outside h⟩) h
     have wide := Nat.le_trans (cost_mono g ((sublist_of_choice hs).append_left f)) fit
-    simp only [term,ok,eq,if_true]
+    simp only [term,ok,eq,ite_true]
     split
     · simp only [cost,ordinary,number,g,List.map_append,List.sum_append,Nat.add_zero,units] at wide ⊢
       rw [←Nat.pow_add]; congr 1; omega
@@ -343,7 +348,7 @@ theorem child_split (r : Rules V) (w : V → Nat) (v root : V) (xs : List V) {B 
       · exact clear i hi j hj h
       · exact rootAt.clear j (by simp [hj])) fit
   have mixed (s) (hs : s∈choices xs) : term g B (v::root::xs) (v::s)=0 := by
-    apply if_neg
+    apply ite_eq_right
     intro z
     have must := z.2 v (by simp) root (by simp) req
     rcases List.mem_cons.mp must with h|h

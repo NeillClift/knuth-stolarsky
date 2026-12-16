@@ -1,5 +1,10 @@
-import ZeroPacking
-import FactorMap
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import ZeroPacking
+public import FactorMap
+
+@[expose] public section
 
 namespace KS.FactorCover
 

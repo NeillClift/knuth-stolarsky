@@ -1,6 +1,11 @@
-import Blocks
-import PortGeometry
-import Mathlib.Data.List.Basic
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import Blocks
+public import PortGeometry
+public import Mathlib.Data.List.Basic
+
+@[expose] public section
 
 /-! A chronological piece with two marked ends. All four port choices refer
 to the same collection of intervals and the same doubling scale. The left
@@ -48,11 +53,11 @@ theorem gate_mem (p : Piece) (i n : Nat) : i∈gates p n ↔ i<n ∧ ¬isDouble 
   | zero => simp [gates]
   | succ n ih =>
     by_cases h : isDouble p n
-    · simp only [gates,h,if_true,ih]; constructor
+    · simp only [gates,h,ite_true,ih]; constructor
       · grind
       · rintro ⟨hx,hv⟩
         exact ⟨by by_contra! nh; have := (show i=n by omega); grind,hv⟩
-    · simp only [gates,h,if_false,List.mem_cons,ih]
+    · simp only [gates,h,ite_false,List.mem_cons,ih]
       grind
 
 theorem gate_count (p : Piece) (n : Nat) : (gates p n).length+doubles p n=n := by
@@ -119,7 +124,7 @@ private theorem valid_zero (p : Piece) (left : Bool) (s : List Nat) :
 theorem mem_families (p : Piece) (left : Bool) (n : Nat) (s : List Nat) :
     s∈families p left n ↔ Valid p left n s := by
   induction n using Nat.strong_induction_on generalizing s with
-  | h n ih =>
+  | ind n ih =>
     cases n with
     | zero => simp [families,valid_zero]
     | succ i =>
@@ -160,7 +165,7 @@ theorem mem_families (p : Piece) (left : Bool) (n : Nat) (s : List Nat) :
           | some j => by_cases e : j.val=i <;> simp [families,hm,e,old,reduce,Ne.symm same]
 theorem families_nodup (p : Piece) (left : Bool) (n : Nat) : (families p left n).Nodup := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     cases n with
     | zero => simp [families]
     | succ i =>
@@ -174,7 +179,7 @@ theorem families_nodup (p : Piece) (left : Bool) (n : Nat) : (families p left n)
       | some j =>
         by_cases eq : j.val=i
         · simp [families,hm,eq,old]
-        · simp only [families,hm,eq,if_false,List.nodup_append]
+        · simp only [families,hm,eq,ite_false,List.nodup_append]
           refine ⟨old,(ih j.val j.isLt).map _ (fun _ _ n h => n (List.cons.inj h).2),?_⟩
           rintro s hv t ht rfl
           obtain ⟨v,_,rfl⟩ := List.mem_map.mp ht
@@ -213,7 +218,7 @@ selecting an interval cancels precisely the doublings it bypasses. -/
 theorem path_value (p : Piece) (left : Bool) (n : Nat) :
     pathValue p 1 (if left then 0 else 1) n = numerator p left n := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     cases n with
     | zero => simp [pathValue,numerator,families,units,doubles]
     | succ i =>
@@ -223,13 +228,13 @@ theorem path_value (p : Piece) (left : Bool) (n : Nat) :
         have same : doubles p (i+1)=doubles p i := by simp [doubles,isDouble,hm]
         have uni : units p (i+1) = units p i := by funext s; simp [units,same]
         have just : units p i [i]=1 := by simp [units,weight,inlet,hm,doubles]
-        cases left <;> simp only [Bool.false_eq_true,if_false,if_true] at old ⊢ <;>
+        cases left <;> simp only [Bool.false_eq_true,ite_false,ite_true] at old ⊢ <;>
           simp [pathValue,hm,old,numerator,families,uni,just]
       | some j =>
         have dj : j=Fin.last i ↔ j.val=i := by simp [Fin.ext_iff]
         by_cases eq : j.val=i
         · have same : doubles p (i+1)=doubles p i+1 := by simp [doubles,isDouble,hm,dj,eq]
-          simp only [pathValue,hm,eq,old,numerator,families,if_true]
+          simp only [pathValue,hm,eq,old,numerator,families,ite_true]
           rw [←two_sums]
           apply congrArg List.sum
           apply List.map_congr_left; intro s hs
@@ -240,7 +245,7 @@ theorem path_value (p : Piece) (left : Bool) (n : Nat) :
         · have down := ih j.val j.isLt
           have same : doubles p (i+1)=doubles p i := by simp [doubles,isDouble,hm,dj,eq]
           have uni : units p (i+1) = units p i := by funext s; simp [units,same]
-          simp only [pathValue,hm,old,down,numerator,families,eq,if_false,uni,List.map_append,
+          simp only [pathValue,hm,old,down,numerator,families,eq,ite_false,uni,List.map_append,
             List.sum_append,List.map_map,Nat.add_right_inj]
           apply congrArg List.sum
           apply List.map_congr_left; intro s hs
@@ -260,7 +265,7 @@ theorem mem_selections (p : Piece) (left right : Bool) (s : List Nat) :
   rw [selections,mem_families,Piece.outputIndex]
   by_cases yes : (right && p.reuseLast)=true
   · obtain ⟨n,len,_⟩ := p.reuseValid (Bool.and_eq_true_iff.mp yes).2
-    simp only [yes,if_true,len,Nat.add_one_sub_one,true_implies]
+    simp only [yes,ite_true,len,Nat.add_one_sub_one,true_implies]
     constructor
     · intro h
       have absent : n∉s := fun hn => Nat.lt_irrefl _ (h.1 _ hn).1

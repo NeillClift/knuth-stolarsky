@@ -1,5 +1,10 @@
-import Mathlib.Combinatorics.Hall.Finite
-import Mathlib.Data.Finset.Prod
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import Mathlib.Combinatorics.Hall.Finite
+public import Mathlib.Data.Finset.Prod
+
+@[expose] public section
 
 /-!
 # Two neighbor slots from the isolated-vertex deletion inequality

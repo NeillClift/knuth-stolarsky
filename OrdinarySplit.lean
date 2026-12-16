@@ -1,6 +1,11 @@
-import Escape
-import Simplicial
-import Mathlib.Data.Finset.Dedup
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import Escape
+public import Simplicial
+public import Mathlib.Data.Finset.Dedup
+
+@[expose] public section
 
 /-! Construct the optimizing zero-graph decomposition of a finite ordinary
 graph directly from its vertex list, conflict relation and raw weights. -/

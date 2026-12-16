@@ -1,4 +1,9 @@
-import PhysicalObstruction
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import PhysicalObstruction
+
+@[expose] public section
 
 /-!
 # Split the unique later use of the skipped predecessor
@@ -20,8 +25,8 @@ private theorem recover (a : Nat → Nat) (z d t j : Nat) (_time : d+1<t) (ne : 
   by_cases first : j≤d
   · simp [values,reindex,first]
   by_cases second : j≤t
-  · simp only [reindex,if_neg first,if_pos second,values,if_neg (show ¬j-1≤d by omega),
-      if_pos (show j-1<t by omega),show j-1+1=j by omega]
+  · simp only [reindex,ite_eq_right first,ite_eq_left second,values,ite_eq_right (show ¬j-1≤d by omega),
+      ite_eq_left (show j-1<t by omega),show j-1+1=j by omega]
   · simp [reindex,values,first,second,show ¬j<t by omega,show j≠t by omega]
 
 /-- Input i=d+1 is the skipped predecessor of the hole. After that hole
@@ -48,7 +53,7 @@ theorem split_with_map (a : Nat → Nat) (p : Parents) {d t L : Nat} (seed : a 0
     obtain ⟨b,eq⟩ := used
     have val := gates t finish
     rcases chron t time finish with h|h <;> cases b <;> simp_all [Nat.add_comm]
-  have first (j : Nat) (hj : j≤d) : v j=a j := if_pos hj
+  have first (j : Nat) (hj : j≤d) : v j=a j := ite_eq_left hj
   have middle (j : Nat) (dj : d<j) (jt : j<t) : v j=a (j+1) := by
     simp [v,values,Nat.not_le.mpr dj,jt]
   have bridge : v t=a t+a z := by simp [v,values,show ¬t≤d by omega]
@@ -137,10 +142,10 @@ theorem split_with_map (a : Nat → Nat) (p : Parents) {d t L : Nat} (seed : a 0
       by_cases e : j=d
       · rw [e]
       · have yes : (q j false).val=j ∨ (q j true).val=j := Or.inl (major j (by omega) (by omega))
-        rw [holes,if_pos yes,Nat.add_zero,ih (by omega) (by omega)]
+        rw [holes,ite_eq_left yes,Nat.add_zero,ih (by omega) (by omega)]
   have hm : Monotone (holes p) := monotone_nat_of_le_succ (fun j => by simp only [holes]; omega)
   have posHole : holes p (d+2)=holes p (d+1)+1 := by
-    rw [holes,if_neg (show ¬((p (d+1) false).val=d+1 ∨ (p (d+1) true).val=d+1) by have := hole.1; have := hole.2; omega)]
+    rw [holes,ite_eq_right (show ¬((p (d+1) false).val=d+1 ∨ (p (d+1) true).val=d+1) by have := hole.1; have := hole.2; omega)]
   refine ⟨v,q,(first _ (by omega)).trans seed,vMono,last _ finish,gl,?_,major,?_⟩
   swap
   · intro j hj ne

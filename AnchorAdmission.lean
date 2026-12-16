@@ -1,5 +1,10 @@
-import GradeCounts
-import HeavyRanks
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import GradeCounts
+public import HeavyRanks
+
+@[expose] public section
 
 /-! Exact scalar upper envelopes for an ordered list of light positives.
 All numerators are measured on the actual tight lattice of the current graph.
@@ -198,7 +203,7 @@ private theorem complete_prefix {g : Graph V A} {light heavy rs : List V} {C M :
     simp only [Nat.shiftLeft_eq] at ee
     rw [List.map_nil,anchorSearch]
     simp only [pow2,Nat.shiftLeft_eq,Nat.one_mul,ee,Bool.not_true,Bool.and_false,
-      Bool.false_eq_true,if_false,lexp,Bool.and_eq_true,Bool.or_eq_true,decide_eq_true_eq,or_assoc,
+      Bool.false_eq_true,ite_false,lexp,Bool.and_eq_true,Bool.or_eq_true,decide_eq_true_eq,or_assoc,
       ←show 2^(C+cost g (pre++rs))=scaled from rfl] at *
     simp_all only [placements,List.append_nil,List.mem_singleton,ite_false]
   | cons v todo ih =>
@@ -265,7 +270,7 @@ private theorem complete_prefix {g : Graph V A} {light heavy rs : List V} {C M :
         Nat.mul_comm (2^g.raw v+1),placements,av,b,nextU] using ctrl
     simp only [Nat.shiftLeft_eq] at ee
     rw [List.map_cons,anchorSearch]
-    simpa only [ee,Bool.not_true,Bool.and_false,Bool.false_eq_true,if_false,lexp,pow2,Nat.one_shiftLeft,
+    simpa only [ee,Bool.not_true,Bool.and_false,Bool.false_eq_true,ite_false,lexp,pow2,Nat.one_shiftLeft,
       Nat.shiftLeft_eq,Nat.one_mul,Bool.or_eq_true,Bool.and_eq_true,decide_eq_true_eq,noSeed,mass,
       false_or,or_false,scaled,av] using has
 

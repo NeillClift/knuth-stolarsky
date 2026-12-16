@@ -1,9 +1,15 @@
-import StarPaths
-import Simplicial
-import LayoutTerms
-import Endpoint
-import OrdinaryInterval
-import Mathlib.Data.List.Sort
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import StarPaths
+public import Simplicial
+public import LayoutTerms
+public import Endpoint
+public import OrdinaryInterval
+public import Mathlib.Data.List.Sort
+public import Mathlib.Data.List.Perm.Subperm
+
+@[expose] public section
 
 /-! An actual star-chain construction as a finite ordinary weighted interval
 graph. Jumps occupy the closed interval from the minor parent to the addition
@@ -24,13 +30,13 @@ theorem mem_gates (p : Parents) (n j : Nat) : j ∈ gates p n ↔ j<n ∧ (p j).
   | succ n ih =>
     have le := (p n).isLt
     by_cases eq : (p n).val=n
-    · simp only [gates,eq,if_true,ih]
+    · simp only [gates,eq,ite_true,ih]
       constructor
       · omega
       · rintro ⟨h,h'⟩
         have ne : j≠n := by rintro rfl; omega
         omega
-    · simp only [gates,eq,if_false,List.mem_cons,ih]
+    · simp only [gates,eq,ite_false,List.mem_cons,ih]
       constructor
       · rintro (rfl | h)
         · omega
@@ -159,7 +165,7 @@ theorem family_perm (p : Parents) (n : Nat) :
     have dec : s.Pairwise (fun a b => b<a) :=
       order.imp (fun {a b} h => by have := (p a).isLt; omega)
     have sub : s.Sublist (gates p n) := List.sublist_of_subperm_of_pairwise (r:=(· ≥ ·))
-      (List.subperm_of_subset (dec.imp (fun h => Nat.ne_of_gt h))
+      (List.Nodup.subperm (dec.imp (fun h => Nat.ne_of_gt h))
        (fun i hi => (mem_gates p n i).mpr (mem i hi))) (dec.imp (fun h => Nat.le_of_lt h))
        ((descending p n).imp (fun h => Nat.le_of_lt h))
     rw [←labels p n] at sub

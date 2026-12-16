@@ -1,5 +1,10 @@
-import Absorption
-import GraphRank
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import Absorption
+public import GraphRank
+
+@[expose] public section
 
 /-! # Charging shared anchors without ordering the chosen intervals
 
@@ -120,7 +125,7 @@ theorem charge_touched (p : V → P × Interval) (z : A → P × Interval)
   · simpa [bit,hit] using b
   · have none : ∀ v ∈ vs, ¬leftInside (z a) (p v) :=
       fun v h i => hit ⟨v,h,inside_meets i⟩
-    simp only [bit,hit,if_false]
+    simp only [bit,hit,ite_false]
     rw [←sum_zero vs]
     apply leOn
     intro v hv

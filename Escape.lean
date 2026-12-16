@@ -1,10 +1,15 @@
-import Rectangle
-import GradeProduct
-import GradeCounts
-import ResidualBridge
-import Mathlib.Data.Nat.Log
-import ZeroPacking
-import Mathlib.Tactic.Ring
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import Rectangle
+public import GradeProduct
+public import GradeCounts
+public import ResidualBridge
+public import Mathlib.Data.Nat.Log
+public import ZeroPacking
+public import Mathlib.Tactic.Ring
+
+@[expose] public section
 
 /-! Reduction of the grade product and individual population inequalities to
 the absolute finite rectangle. All comparisons below use integers. -/

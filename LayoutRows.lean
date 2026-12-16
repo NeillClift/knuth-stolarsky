@@ -1,5 +1,10 @@
-import LayoutMass
-import LayoutLabels
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import LayoutMass
+public import LayoutLabels
+
+@[expose] public section
 
 /-! Encode a residual independent set by the chronological light positions
 it blocks. A list retains multiplicity even when residual choices have the

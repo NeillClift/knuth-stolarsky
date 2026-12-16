@@ -1,5 +1,10 @@
-import MarkedLayoutStep
-import LayoutVerdict
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import MarkedLayoutStep
+public import LayoutVerdict
+
+@[expose] public section
 
 /-! Two proper-prefix obstructions for active marked traces. -/
 namespace KS.MarkedPrefixCases
@@ -38,7 +43,7 @@ theorem two_singletons (g : Graph V A) (x y : V) (e : Nat) (he : 1 ≤ e)
   have hy := light_units e _ he cy
   simp only [mass,choices,List.map_nil,List.map_cons,List.nil_append,List.cons_append,
     List.sum_cons,List.sum_nil]
-  simp only [term,empty_valid,goodx,goody,if_true,KS.Propagation.units,zero_cost,Nat.sub_zero]
+  simp only [term,empty_valid,goodx,goody,ite_true,KS.Propagation.units,zero_cost,Nat.sub_zero]
   omega
 
 private theorem marked_single (g : Graph V A) (v : V) : markedFamilies g [v] = [[],[v]] := by

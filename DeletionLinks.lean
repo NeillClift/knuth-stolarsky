@@ -1,4 +1,9 @@
-import MarkedBranches
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import MarkedBranches
+
+@[expose] public section
 
 /-!
 # Deletion and selected links with prerequisites
@@ -140,7 +145,7 @@ theorem deletionRow_bound (e : List (V × Nat)) (keep : V → Prop) (accept : (V
   intro m _
   by_cases h : accept (overlay e keep m)
   · have hl := proj m h
-    simp only [indicator, if_pos h, if_pos hl, Nat.one_mul]
+    simp only [indicator, ite_eq_left h, ite_eq_left hl, Nat.one_mul]
     exact Nat.pow_le_pow_right (by decide) (Nat.sub_le _ _)
   · simp [indicator, h]
 

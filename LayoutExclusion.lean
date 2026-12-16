@@ -1,8 +1,13 @@
-import LayoutDescent
-import LayoutStep
-import LayoutExtremal
-import LayoutRows
-import TraceAdmission
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import LayoutDescent
+public import LayoutStep
+public import LayoutExtremal
+public import LayoutRows
+public import TraceAdmission
+
+@[expose] public section
 
 /-! Exclusion of an ordinary, absorbed interval-graph candidate at the
 literal checker. Every row, numerator and extension of the layout comes from

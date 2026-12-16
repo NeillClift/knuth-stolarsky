@@ -1,4 +1,9 @@
-import Std
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import Std
+
+@[expose] public section
 
 /-!
 # Independent sets of a graph covered by edges and three-vertex paths
@@ -117,9 +122,9 @@ def H (r : Nat) : Nat :=
 private theorem H_six (r : Nat) (hr : r ≠ 1) : H (r+6) = H r * 27 := by
   have same : (r+6)%2 = r%2 := by omega
   by_cases even : r%2=0
-  · simp only [H,same,even,if_true]
+  · simp only [H,same,even,ite_true]
     rw [show (r+6)/2=r/2+3 by omega, Nat.pow_add]
-  · simp only [H,same,even,if_false]
+  · simp only [H,same,even,ite_false]
     rw [show (r+6-3)/2=(r-3)/2+3 by omega, Nat.pow_add]
     ac_rfl
 

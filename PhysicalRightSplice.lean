@@ -1,5 +1,10 @@
-import PhysicalRightReturn
-import PhysicalRepairs
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import PhysicalRightReturn
+public import PhysicalRepairs
+
+@[expose] public section
 
 /-! Translate local chronological repairs into contradictions for the
 physical minimum. A replacement need retain only the labelled inputs
@@ -46,7 +51,7 @@ theorem rank_drop_of_route {L h i j t rank u : Nat} {q : Program L h} (m : Route
   have keep := holes_mono q.p (show i+1≤t by omega)
   have hole : ¬((q.p i false).val=i ∨ (q.p i true).val=i) := by
     have := m.access.skip.1; have := m.access.skip.2; omega
-  simp only [holes,if_neg hole] at keep
+  simp only [holes,ite_eq_right hole] at keep
   omega
 
 theorem rank_drop {L h i j t rank : Nat} {q : Program L h} (m : Minimal (i:=i) q)

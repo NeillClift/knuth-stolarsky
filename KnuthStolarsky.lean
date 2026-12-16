@@ -1,7 +1,12 @@
-import PhysicalJoin
-import PhysicalSealedRight
-import PhysicalRightBlock
-import PhysicalOptimum
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import PhysicalJoin
+public import PhysicalSealedRight
+public import PhysicalRightBlock
+public import PhysicalOptimum
+
+@[expose] public section
 
 /-! The unrestricted Knuth–Stolarsky inequality, in the statement used
 by LeftToSolve and in population form for any addition chain. -/

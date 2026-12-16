@@ -1,5 +1,10 @@
-import PhysicalIngress
-import PhysicalFrontier
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import PhysicalIngress
+public import PhysicalFrontier
+
+@[expose] public section
 
 /-! Actual older and full input labels for a normalized fork. When the
 optional addition doubles, absorb it into the fork's initial power and

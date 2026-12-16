@@ -1,4 +1,9 @@
-import Mathlib.Tactic.Ring
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import Mathlib.Tactic.Ring
+
+@[expose] public section
 
 /-!
 # Normalized forks with two live values
@@ -33,7 +38,7 @@ termination_by i
 theorem pathValue_linear (p : Piece) (v x i : ℕ) :
     pathValue p v x i = pathValue p 1 0 i * v + pathValue p 0 1 i * x := by
   induction i using Nat.strong_induction_on with
-  | h i ih =>
+  | ind i ih =>
     cases i with
     | zero => simp [pathValue]
     | succ i =>

@@ -1,4 +1,9 @@
-import PhysicalObstruction
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import PhysicalObstruction
+
+@[expose] public section
 
 /-! Refine the two standard minima by the position of the last nonstar
 gate. Deleting a skipped entry and restoring it later can lower this

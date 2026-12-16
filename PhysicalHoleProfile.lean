@@ -1,6 +1,11 @@
-import PhysicalFiveSealed
-import PhysicalMinimal
-import PhysicalThree
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import PhysicalFiveSealed
+public import PhysicalMinimal
+public import PhysicalThree
+
+@[expose] public section
 
 /-! Minimize the high-to-low bit pattern of nonstar gates after
 minimizing length and hole count. Removing a hole at any index improves
@@ -31,7 +36,7 @@ theorem no_holes_from {p : Parents} {i n : Nat} (lo : i≤n)
   | succ n ih =>
     by_cases eq : i=n+1
     · rw [eq]
-    · rw [profile,if_neg (none n (by omega) (by omega)),Nat.add_zero]
+    · rw [profile,ite_eq_right (none n (by omega) (by omega)),Nat.add_zero]
       exact ih (by omega) (fun j ij jn => none j ij (by omega))
 
 theorem suffix_order {p q : Parents} {i L} (cut : i≤L) (less : profile q i<profile p i)
@@ -72,7 +77,7 @@ theorem at_last {L h i} {q : Program L h} (m : Minimal q) (cut : i<L) (skip : Ho
   have closed := no_holes_from (p:=c.p) (i:=j+1) (n:=L) jL (by
     intro k jk kL ⟨a,b⟩
     rcases end_ k jk kL with l|r <;> omega)
-  have own : 2^i≤profile q.p (i+1) := by rw [profile,if_pos skip]; omega
+  have own : 2^i≤profile q.p (i+1) := by rw [profile,ite_eq_left skip]; omega
   have bound := (profile_lt c.p (j+1)).trans_le (Nat.pow_le_pow_right (by decide : 0<2) earlier)
   have up : profile q.p (i+1) ≤ profile q.p L := monotone_profile q.p cut
   have := m.least c
@@ -116,7 +121,7 @@ theorem twice {L h i u} {w : Program L h} (m : Minimal w) (cut : i<L) (skip : Ho
         have l := S.prefParents j jt false
         rw [l,star j ji (by omega)] at f
         omega
-      have own : 2^(i+1)≤profile w.p (i+1+1) := by rw [profile,if_pos skip]; omega
+      have own : 2^(i+1)≤profile w.p (i+1+1) := by rw [profile,ite_eq_left skip]; omega
       have orig := monotone_profile w.p (show i+1+1≤t+1 by omega)
       have lo := profile_lt S.parents (i+1)
       have decrease := suffix_order (p:=w.p) (q:=S.parents) (i:=t+1) (L:=L) tL (by omega) (by

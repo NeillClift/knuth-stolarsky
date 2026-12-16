@@ -1,4 +1,8 @@
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
 import KSFormal
+import Solution
 
 -- Run with lake env lean Audit.lean to inspect each public result independently.
 #print axioms KS.Endpoint.target_of_sorted
@@ -91,3 +95,4 @@ import KSFormal
 #print axioms KS.knuth_stolarsky
 #print axioms KS.population_le_small_steps
 #print axioms KS.optimal_population
+#print axioms KS.knuth_stolarsky_lower_bound

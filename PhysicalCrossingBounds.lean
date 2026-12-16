@@ -1,7 +1,12 @@
-import Crossings
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Data.Finset.Max
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import Crossings
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Data.Finset.Max
+
+@[expose] public section
 
 /-!
 # Scalar replays at an arbitrary physical cut
@@ -38,8 +43,8 @@ theorem extend {u : Nat → Nat} {k i j : Nat}
     ∃ w, Endpoint.SiteChain (w (k+1)) (k+1) w ∧
       (∀ v ≤ k, w v = u v) ∧ w (k+1) = u i + u j := by
   let w (v : Nat) := if v ≤ k then u v else u i + u j
-  have old (v : Nat) (hv : v ≤ k) : w v = u v := if_pos hv
-  have en : w (k+1) = u i + u j := if_neg (by omega)
+  have old (v : Nat) (hv : v ≤ k) : w v = u v := ite_eq_left hv
+  have en : w (k+1) = u i + u j := ite_eq_right (by omega)
   refine ⟨w,⟨(old _ (by omega)).trans hu.1,rfl,?_⟩,old,en⟩
   intro v pos hv
   by_cases h : v ≤ k
@@ -84,7 +89,7 @@ private theorem store_replay (a : Nat → Nat) (p : Parents) {L l t : Nat}
         subst j
         have ne : t ≠ i+1 := by
           intro e; have := paths_before p t x (by omega); omega
-        exact ⟨_,le_rfl,by rw [en,ex,ey,paths,if_neg ne,Nat.mul_add]⟩
+        exact ⟨_,le_rfl,by rw [en,ex,ey,paths,ite_eq_right ne,Nat.mul_add]⟩
     · have act : active p t i = false := by simpa only [active,decide_eq_false_iff_not] using both
       simp only [tally,act,Bool.false_eq_true,↓reduceIte,Nat.add_zero]
       refine ⟨u,hu,base,?_⟩
@@ -95,7 +100,7 @@ private theorem store_replay (a : Nat → Nat) (p : Parents) {L l t : Nat}
         subst j
         by_cases seed : t=i+1
         · exact ⟨l,lk,by simp [paths,seed,base]⟩
-        · have eq : paths p t (i+1) = paths p t x + paths p t y := by rw [paths,if_neg seed]
+        · have eq : paths p t (i+1) = paths p t x + paths p t y := by rw [paths,ite_eq_right seed]
           by_cases hx : 0 < paths p t x
           · have zy : paths p t y = 0 := by omega
             rw [eq,zy,Nat.add_zero]
@@ -165,15 +170,15 @@ theorem compare_paths (p : Parents) {r t u : Nat} (_rt : r ≤ t) (ru : r ≤ u)
     have e : j=i+1 := by omega
     subst j
     by_cases head : u=i+1
-    · rw [paths,if_pos head]
+    · rw [paths,ite_eq_left head]
       exact Nat.one_le_iff_ne_zero.mpr (Nat.mul_ne_zero (pow_ne_zero _ (by decide)) (by omega))
-    have vu : paths p u (i+1) = paths p u x + paths p u y := by rw [paths,if_neg head]
+    have vu : paths p u (i+1) = paths p u x + paths p u y := by rw [paths,ite_eq_right head]
     have vt : paths p t x + paths p t y ≤ paths p t (i+1) := by
       by_cases e : t=i+1
       · have zx := paths_before p t x (by omega)
         have zy := paths_before p t y (by omega)
         rw [zx,zy]; omega
-      · rw [paths,if_neg e]
+      · rw [paths,ite_eq_right e]
     have mh (s : Nat) (h : paths p t s ≤ paths p t (i+1)) :
         f * max 1 (paths p t s) ≤ f * max 1 (paths p t (i+1)) :=
       Nat.mul_le_mul_left _ (max_le_max le_rfl h)
@@ -374,7 +379,7 @@ theorem cut_bound (a : Nat → Nat) (p : Parents) {L r b : Nat}
 
 private theorem seven_cost (k : Nat) (large : 7 ≤ k) : k ≤ 2^((k-1)/2) := by
   induction k using Nat.strong_induction_on with
-  | h k ih =>
+  | ind k ih =>
     by_cases tiny : k ≤ 8
     · have h : k=7 ∨ k=8 := by omega
       rcases h with rfl|rfl <;> decide
@@ -394,7 +399,7 @@ theorem seven_crossings_of_budget (a : Nat → Nat) (p : Parents) {L r : Nat}
   cut_bound a p chain shorter mono sums rpos cut (by omega) (seven_cost _ many) (by omega)
 
 
-private def slots (p : Parents) (r i : Nat) : List Edge :=
+def slots (p : Parents) (r i : Nat) : List Edge :=
   (if (p i false).val < r ∧ r ≤ i+1 then [(i,false)] else []) ++
   (if (p i true).val < r ∧ r ≤ i+1 then [(i,true)] else [])
 
@@ -435,19 +440,19 @@ theorem crossing_charge (p : Parents) {r L : Nat} (hr : 0 < r) (route : OneInlet
     simp only [allCross,List.length_append,tally,slots]
     by_cases before : i+1 < r
     · have n : ¬r ≤ i+1 := by omega
-      rw [if_neg (show ¬r ≤ i by omega)] at old
+      rw [ite_eq_right (show ¬r ≤ i by omega)] at old
       have ni : inner p r i = false := by simp [inner]; omega
       simp [n,ni]; omega
     · by_cases head : i+1=r
       · have x : (p i false).val < r := by omega
-        rw [if_neg (show ¬r ≤ i by omega)] at old
+        rw [ite_eq_right (show ¬r ≤ i by omega)] at old
         have y : (p i true).val < r := by omega
         have ni : inner p r i = false := by simp [inner]; omega
         simp [head,x,y,ni]; omega
       · have inside : r≤i := by omega
         have after : r≤i+1 := by omega
         have one := route i inside (by omega)
-        rw [if_pos inside] at old
+        rw [ite_eq_left inside] at old
         by_cases x : (p i false).val < r <;> by_cases y : (p i true).val < r <;>
           simp [x,y,after,inner, Nat.le_iff_lt_or_eq] <;>
           (repeat' split) <;> omega
@@ -638,7 +643,7 @@ theorem four_to_six (a : Nat → Nat) (p : Parents) {L i : Nat}
     exact List.mem_toFinset.mpr (in_allCross p cr atL)
   have cc : k ≤ (allCross p (i+1) L).length :=
     (Finset.card_le_card sub).trans (List.toFinset_card_le _)
-  rw [if_pos (show i+1 ≤ L from cut)] at charge
+  rw [ite_eq_left (show i+1 ≤ L from cut)] at charge
   change (allCross p (i+1) L).length + tally (inner p (i+1)) L + min i L ≤ L+1 at charge
   rw [min_eq_left cut.le] at charge
   have room : i+tally (inner p (i+1)) L+(k-1) ≤ L := by omega
@@ -671,7 +676,7 @@ program, including across missing-predecessor gates. -/
 theorem support_transfer (p : Parents) {s t : Nat} (_spos : 0<s) (tpos : 0<t)
     (reach : 0 < paths p s t) (j : Nat) (later : 0 < paths p t j) : 0 < paths p s j := by
   induction j using Nat.strong_induction_on with
-  | h j ih =>
+  | ind j ih =>
     cases j with
     | zero => simp [paths,show t≠0 by omega] at later
     | succ i =>
@@ -679,8 +684,8 @@ theorem support_transfer (p : Parents) {s t : Nat} (_spos : 0<s) (tpos : 0<t)
       · exact et ▸ reach
       by_cases es : s=i+1
       · simp [paths,es]
-      rw [paths,if_neg et] at later
-      rw [paths,if_neg es]
+      rw [paths,ite_eq_right et] at later
+      rw [paths,ite_eq_right es]
       by_cases left : 0 < paths p t (p i false)
       · have := ih _ (p i false).isLt left; omega
       · have := ih _ (p i true).isLt (by omega); omega
@@ -706,7 +711,7 @@ private theorem store_pair (a : Nat → Nat) (p : Parents) {L l m s t : Nat}
     simp [V,pairValue,z,e]
   induction i with
   | zero =>
-    simp only [shiftCost,tally,Nat.add_zero,if_neg (show ¬t ≤ 0 by omega)]
+    simp only [shiftCost,tally,Nat.add_zero,ite_eq_right (show ¬t ≤ 0 by omega)]
     refine ⟨a,in_old chain hl,rfl,rfl,?_⟩
     intro j hj h
     have z := paths_before p s j (by omega); omega
@@ -745,9 +750,9 @@ private theorem store_pair (a : Nat → Nat) (p : Parents) {L l m s t : Nat}
       apply record u k size hu (fun _ _ => rfl) le_rfl
       intro _
       have zz := paths_before p t j (by omega)
-      have o : paths p s j = 1 := by dsimp [j] at *; rw [paths,if_pos es]
+      have o : paths p s j = 1 := by dsimp [j] at *; rw [paths,ite_eq_left es]
       exact ⟨l,lk,by simp [V,pairValue,zz,o,oldL]⟩
-    have ps : paths p s j = paths p s x + paths p s y := by dsimp [j]; rw [paths,if_neg es]
+    have ps : paths p s j = paths p s x + paths p s y := by dsimp [j]; rw [paths,ite_eq_right es]
     by_cases et : t=j
     · have ha : active p s i = false := by
         have e : t-1=i := by dsimp [j] at et; omega
@@ -756,7 +761,7 @@ private theorem store_pair (a : Nat → Nat) (p : Parents) {L l m s t : Nat}
         rw [next]; simp [A,B,ha,show t=i+1 from et]
       have z1 : paths p t x=0 := paths_before p t x (by dsimp [j] at et; omega)
       have z2 : paths p t y=0 := paths_before p t y (by dsimp [j] at et; omega)
-      have unit : paths p t j = 1 := by dsimp [j] at *; rw [paths,if_pos et]
+      have unit : paths p t j = 1 := by dsimp [j] at *; rw [paths,ite_eq_left et]
       have value_eq : V j = V x+V y + a m := by simp [V,pairValue,z1,z2,unit,ps,Nat.mul_add]
       have some : 0 < paths p s x + paths p s y := by rw [←ps,←et]; exact reach
       have no : ¬ (0<paths p s x ∧ 0<paths p s y) := by simpa only [active,decide_eq_false_iff_not] using ha
@@ -771,7 +776,7 @@ private theorem store_pair (a : Nat → Nat) (p : Parents) {L l m s t : Nat}
       apply record w _ size hw keep (by omega)
       exact fun _ => ⟨_,le_rfl,by rw [en,eq,oldM,value_eq]⟩
     · have no : t≠i+1 := et
-      have pt : paths p t j = paths p t x + paths p t y := by dsimp [j]; rw [paths,if_neg et]
+      have pt : paths p t j = paths p t x + paths p t y := by dsimp [j]; rw [paths,ite_eq_right et]
       have value_eq : V j = V x+V y := by simp only [V,pairValue,ps,pt,Nat.mul_add]; omega
       by_cases both : active p s i = true
       · have size : shiftCost p l s t (i+1)=k+1 := by simp [next,A,B,both,no]
@@ -882,7 +887,7 @@ theorem six_paired (a : Nat → Nat) (p : Parents) {L i : Nat}
   let D := 2^h
   let M := Y m
   have charge := crossing_charge p (Nat.zero_lt_succ i) route
-  rw [if_pos (show i+1 ≤ L from cut)] at charge
+  rw [ite_eq_left (show i+1 ≤ L from cut)] at charge
   change (allCross p (i+1) L).length + tally (inner p (i+1)) L + min i L ≤ L+1 at charge
   rw [min_eq_left cut.le] at charge
   have subSet : S ⊆ (allCross p (i+1) L).toFinset := by

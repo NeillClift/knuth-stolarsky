@@ -1,4 +1,9 @@
-import Crossings
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import Crossings
+
+@[expose] public section
 
 /-! Moving a bypassed block to its single later use. Both a repeated read
 and a genuine nonstar step are recorded at their actual labelled gates. -/
@@ -41,7 +46,7 @@ theorem append_values {h top old} (t : Built h top old) (pieces : List Nat)
     have mem := known x (by simp)
     have xPos := history_pos t x mem
     have grow := Built.add t (List.Mem.head _) mem (show top<top+x by omega)
-    simp only [true_or,if_true,Nat.add_zero] at grow
+    simp only [true_or,ite_true,Nat.add_zero] at grow
     have retain (s) (hs : s∈top::old) : s∈(top+x)::top::old := List.mem_cons_of_mem _ hs
     obtain ⟨more,tree,len,kept⟩ := ih grow (fun y hy => retain y (known y (by simp [hy])))
     refine ⟨more,by simpa only [List.sum_cons,←Nat.add_assoc] using tree,?_,?_⟩
@@ -58,7 +63,7 @@ theorem expand_bypass (a : Nat → Nat) (p : Parents) (k j : Nat)
     ∃ pieces : List Nat, pieces≠[] ∧ (∀ x∈pieces, ∃ t≤k, a t=x) ∧
       pieces.length ≤ (j-k)+1 ∧ pieces.sum=a j := by
   induction j using Nat.strong_induction_on with
-  | h j ih =>
+  | ind j ih =>
     by_cases pref : j≤k
     · exact ⟨[a j],by simp,by simpa using ⟨j,pref,rfl⟩,by simp,by simp⟩
     obtain ⟨i,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : j≠0)
@@ -138,13 +143,13 @@ theorem single_exit (a : Nat → Nat) (p : Parents) {L k r t : Nat}
     have eq := gate r (by omega)
     rw [major] at eq
     have b := Built.add hist (List.Mem.head _) (known _ minor) (eq ▸ inc (show k<r+1 by omega))
-    simp only [true_or,if_true,Nat.add_zero] at b
+    simp only [true_or,ite_true,Nat.add_zero] at b
     rw [←eq] at b
     refine ⟨_,_,b,?_,?_,?_⟩
     · have hx := holes_mono p skip.le
       have notStar : ¬((p r false).val=r ∨ (p r true).val=r) := by omega
-      simp only [holes,if_neg notStar]; omega
-    · simp only [if_pos (by omega : r+1≤t),List.length_cons,len]; omega
+      simp only [holes,ite_eq_right notStar]; omega
+    · simp only [ite_eq_left (by omega : r+1≤t),List.length_cons,len]; omega
     · intro q hq old'
       rcases old' with hk|hr
       · exact List.mem_cons_of_mem _ (known _ hk)
@@ -169,8 +174,8 @@ theorem single_exit (a : Nat → Nat) (p : Parents) {L k r t : Nat}
         have same : a t+pieces.sum=a (t+1) := by rw [val,eq,star]
         rw [same] at b keep
         refine ⟨h,more,b,budget.trans (holes_mono p (Nat.le_succ _)),?_,?_⟩
-        · simp only [if_pos le_rfl] at len
-          simp only [if_neg (by omega : ¬t+1≤t)]
+        · simp only [ite_eq_left le_rfl] at len
+          simp only [ite_eq_right (by omega : ¬t+1≤t)]
           dsimp [j] at sz
           omega
         · intro q hq in_
@@ -192,7 +197,7 @@ theorem single_exit (a : Nat → Nat) (p : Parents) {L k r t : Nat}
           · have : q=i+1 := by omega
             simp [this]
   obtain ⟨h,old,cert,budget,len,_⟩ := walk L (by omega) le_rfl
-  exact ⟨h,old,cert,budget,by simpa only [if_neg (by omega : ¬L≤t)] using len⟩
+  exact ⟨h,old,cert,budget,by simpa only [ite_eq_right (by omega : ¬L≤t)] using len⟩
 
 private theorem holes_congr {p q : Parents} (n : Nat)
     (eq : ∀ i<n, ∀ b, (p i b).val=(q i b).val) : holes p n=holes q n := by
@@ -219,7 +224,7 @@ theorem Built.realize {h top old} (build : Built h top old) : ∃ (a : Nat→Nat
     let q : Parents := fun i b => if eq : i=k then
         ⟨if b then iy else ix,by cases b <;> simp only [Bool.false_eq_true,↓reduceIte] <;> dsimp [k] at eq ⊢ <;> omega⟩
       else p i b
-    have before (i) (hi : i≤k) : w i=a i := if_pos hi
+    have before (i) (hi : i≤k) : w i=a i := ite_eq_left hi
     have next : w (k+1)=x+y := by simp [w]
     have prev (i) (hi : i<k) (b) : (q i b).val=(p i b).val := by simp [q,Nat.ne_of_lt hi]
     have newX : (q k false).val=ix := by simp [q]
@@ -232,7 +237,7 @@ theorem Built.realize {h top old} (build : Built h top old) : ∃ (a : Nat→Nat
         exact strict (Nat.lt_succ_self _)
       · by_cases same : i=k
         · subst i; rw [before _ le_rfl,next]; exact last ▸ grows
-        · simp only [w,if_neg (by omega : ¬i≤k),if_neg (by omega : ¬i+1≤k)]
+        · simp only [w,ite_eq_right (by omega : ¬i≤k),ite_eq_right (by omega : ¬i+1≤k)]
           omega
     refine ⟨w,q,(before _ (by omega)).trans start,st,next,?_,?_,?_⟩
     · intro i hi

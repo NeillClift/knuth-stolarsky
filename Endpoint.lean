@@ -1,7 +1,12 @@
-import Mathlib.Data.Nat.Digits.Defs
-import Mathlib.Data.Nat.Log
-import Mathlib.Data.Finset.Sort
-import Propagation
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import Mathlib.Data.Nat.Digits.Defs
+public import Mathlib.Data.Nat.Log
+public import Mathlib.Data.Finset.Sort
+public import Propagation
+
+@[expose] public section
 
 /-!
 Interface to the LeftToSolve statement. `SiteChain` and the expression in
@@ -20,7 +25,7 @@ def Target : Prop :=
 theorem digit_sum_eq_population (n : ℕ) :
     (Nat.digits 2 n).sum = Propagation.population n := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     by_cases hn : n = 0
     · simp [hn, Nat.digits_zero]
     · rw [Nat.digits_eq_cons_digits_div (by decide : 1 < 2) hn, List.sum_cons,
@@ -30,7 +35,7 @@ theorem digit_sum_eq_population (n : ℕ) :
 theorem entry_bounds {n r : ℕ} {c : ℕ → ℕ} (hc : SiteChain n r c)
     (i : ℕ) (hi : i ≤ r) : 1 ≤ c i ∧ c i ≤ 2 ^ i := by
   induction i using Nat.strong_induction_on with
-  | h i ih =>
+  | ind i ih =>
     by_cases h0 : i = 0
     · simp [h0, hc.1]
     · obtain ⟨j, hj, k, hk, hsum⟩ := hc.2.2 i (by omega) hi

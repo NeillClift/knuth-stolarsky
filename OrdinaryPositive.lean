@@ -1,6 +1,11 @@
-import OrdinarySplit
-import OrdinaryCoverage
-import LayoutMarginal
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import OrdinarySplit
+public import OrdinaryCoverage
+public import LayoutMarginal
+
+@[expose] public section
 
 /-! The positive case for an ordinary interval graph. Starting with the
 given unpartitioned graph, optimize the zero partition, integrate the

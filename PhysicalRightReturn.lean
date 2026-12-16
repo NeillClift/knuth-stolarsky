@@ -1,4 +1,9 @@
-import PhysicalRightGates
+module
+
+-- Adapted to Lean 4.36 modules for the Palomar submission.
+public import PhysicalRightGates
+
+@[expose] public section
 
 /-! Which earlier value is available on the sole immediate return?
 The exact full coefficient of a returned input must equal that of the
@@ -13,15 +18,15 @@ theorem single_input (p : Parents) {r s L l : Nat} (rs : r≤s) (sl : s<L) (ls :
   let A := paths p r s+paths p r l
   have all (j : Nat) : s≤j → j≤L → paths p r j≤A*paths p s j := by
     induction j using Nat.strong_induction_on with
-    | h j ih =>
+    | ind j ih =>
       intro sj jl
       by_cases start : j=s
       · subst j; rw [self_paths,Nat.mul_one]; exact Nat.le_add_right _ _
       cases j with
       | zero => omega
       | succ i =>
-        have fr : paths p r (i+1)=paths p r (p i false)+paths p r (p i true) := by rw [paths,if_neg (by omega)]
-        have sr : paths p s (i+1)=paths p s (p i false)+paths p s (p i true) := by rw [paths,if_neg (by omega)]
+        have fr : paths p r (i+1)=paths p r (p i false)+paths p r (p i true) := by rw [paths,ite_eq_right (by omega)]
+        have sr : paths p s (i+1)=paths p s (p i false)+paths p s (p i true) := by rw [paths,ite_eq_right (by omega)]
         by_cases atS : i=s
         · subst i
           have old := paths_before p s l ls
